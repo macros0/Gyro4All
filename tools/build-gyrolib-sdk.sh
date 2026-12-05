@@ -89,7 +89,8 @@ fi
     "-DSDL3_DIR=$(cygpath -m "$SDL_PREFIX/cmake")" "-DCMAKE_INSTALL_PREFIX=$(cygpath -m "$SDK")"
 "$CMAKE" --build "$BUILD/cmake" --config Release --parallel 6
 if [ -z "${SKIP_TESTS:-}" ]; then
-    "$(dirname "$(command -v "$CMAKE")")/ctest" --test-dir "$BUILD/cmake" -C Release --output-on-failure
+    GYROLIB_TEST_SCRATCH="$(cygpath -m "$ROOT/build")" \
+        "$(dirname "$(command -v "$CMAKE")")/ctest" --test-dir "$BUILD/cmake" -C Release --output-on-failure
 fi
 mkdir -p "$SDK"
 : > "$STAMP"
