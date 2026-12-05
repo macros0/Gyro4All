@@ -5,6 +5,11 @@ or gyro to stick.
 
 ## Findings
 
+- 2026-12-05 **Russian settings UI.** The F10 language picker in GyroLib v1.4.0 now accepts and saves `ru`, and the
+  Gyro4All settings window follows the same locale. Russian Windows selects it on first start. Both panel paths merge
+  a Windows font into ImGui's default vector font for Cyrillic. The fork builds the localized GyroLib SDKs from the
+  pinned upstream commit for x64 and x86.
+
 - 2026-12-03 **Flick stick under Steam Input.** Before: Gyro4All declared `GL_HOST_NATIVE_STICK_SUPPRESSION` only while
   it showed the pad as its own XInput controller or the game read the Sony reports itself (`NativeFlickStick=1`). With
   Steam Input `xinput::frame` stands aside ("Steam Input handles the controller") and the game polls Steam's virtual pad

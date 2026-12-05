@@ -97,6 +97,10 @@ changed.
 
 ## Using it
 
+**Русский интерфейс.** Откройте меню клавишей `F10` и выберите **Русский** в списке языков справа вверху.
+Выбор сохраняется и применяется к основному меню и настройкам Gyro4All по значку шестерёнки.
+При первом запуске на Windows с русским языком интерфейса русский выбирается автоматически.
+
 - **Gyro is on during gameplay** and pauses by itself in menus, the pause screen, the main menu and when you alt-tab.
 - **Settings panel: press `F10`** or `Start + Select`. Change sensitivity,
   how the gyro activates (always on, hold a button or trigger, toggle), invert axes, smoothing, acceleration
