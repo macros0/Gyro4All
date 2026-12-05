@@ -90,6 +90,9 @@ More:
 Extract the new zip over the old files and overwrite. Your settings (`gyrolib.ini`, `Gyro4All.ini`)
 are kept.
 
+При возврате на оригинальную сборку сначала выберите **English** или другой язык из её списка.
+Если вы уже заменили файлы, поменяйте `ui.language=ru` на `ui.language=en` в `Gyro4All/gyrolib.ini`.
+
 #### Uninstall
 
 Delete `winmm.dll` (or `version.dll` if you renamed it) and the `Gyro4All` folder. Nothing else was

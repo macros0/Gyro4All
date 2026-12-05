@@ -135,6 +135,19 @@ index 6ac86b9..65834ac 100644
  #endif
      render.run([&]{auto invalid=desc;invalid.size=0;CHECK(gl_overlay_dx12_init(o,&invalid)==GL_INVALID);
          invalid=desc;invalid.color_space=12;CHECK(gl_overlay_dx12_init(o,&invalid)==GL_UNAVAILABLE);
+diff --git a/tests/runtime_distribution.ps1 b/tests/runtime_distribution.ps1
+index f67710a..8e6826c 100644
+--- a/tests/runtime_distribution.ps1
++++ b/tests/runtime_distribution.ps1
+@@ -1,6 +1,7 @@
+ param([string]$BuildRoot,[string]$Config='Release',[switch]$Desktop)
+ $ErrorActionPreference='Stop'
+-$testRoot=Join-Path ([IO.Path]::GetFullPath($BuildRoot)) ('package-tests\'+[guid]::NewGuid().ToString())
++# Keep hashed cache paths under MAX_PATH even when the SDK build directory is deep.
++$testRoot=Join-Path ([IO.Path]::GetTempPath()) ('gl-test-'+[guid]::NewGuid().ToString('N'))
+ $stage=Join-Path $testRoot 'jeu avec espaces é'
+ $cache=Join-Path $testRoot 'cache utilisateur é'
+ New-Item -ItemType Directory -Path $stage -Force | Out-Null
 diff --git a/tests/settings_file_tests.cpp b/tests/settings_file_tests.cpp
 index 0de371f..7b9387f 100644
 --- a/tests/settings_file_tests.cpp
