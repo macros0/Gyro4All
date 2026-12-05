@@ -188,14 +188,13 @@ Key rules:
   tools/reEngine/methoddump.py "<game>\<exe>" --type <class> [--method <name>]`.
 - Performance: `bench/BENCHMARKS.md` (method, results, optimisation analysis); tools `tools/bench.sh`
   (modes vanilla / mod / mod-nopanel, PresentMon capture with Ctrl+Shift+F9 marks, report).
-- `bash tools/fetch-deps.sh` fills the git-ignored `third_party/` (GyroLib SDK checked against its pinned SHA256,
-  MinHook 1.3.4, ImGui 1.92.9b, Vulkan-Headers 1.4.309) and keeps what is already there. MinHook is only used for
-  protected exes (inline hooks). It then runs `tools/build-gyrolib-x86.sh`: GyroLib ships no x86 SDK, so it is built
-  from GyroLib's source at the pinned tag with the same patched SDL (`tools/gyrolib-x86/*.patch`: our Win32 fixes).
+- `bash tools/fetch-deps.sh` prepares MinHook 1.3.4, ImGui 1.92.9b and Vulkan-Headers 1.4.309 in the git-ignored
+  `third_party/` directory and builds localized x64 and x86 SDKs from the pinned GyroLib source. The SDK build uses
+  PowerShell 7 to generate translations from `tools/gyrolib-ru/ru.json` and applies `tools/gyrolib-x86/*.patch` for Win32.
 - x86 (32-bit games): `ARCH=x86` before `build-gyro4all.sh`, `test-gyro4all.sh` or `package-only-gyro4all.sh`
   (`build/Gyro4All-x86`, zip `Gyro4All-v<version>-x86.zip`); `deploy-gyro4all.sh` picks x86 or x64 from the exe.
-- To update GyroLib: bump `GYROLIB_VERSION` and `GYROLIB_SDK_SHA256` (from the release's SHA256SUMS) in
-  `tools/gyrolib-sdk.sh`, run `tools/fetch-deps.sh`, rebuild, and redeploy (users keep their `gyrolib.ini`).
+- To update GyroLib: update `GYROLIB_VERSION` and `GYROLIB_COMMIT` in `tools/gyrolib-sdk.sh`, rebase the local patches
+  and sync the Russian catalog with the new English keys. Then run `tools/fetch-deps.sh` and rebuild.
 - CI (`.github/workflows/`): `build.yml` (reusable: fetch-deps, build, unit tests, package on `windows-2025`),
   `release.yml` (manual) and `nightly.yml` (03:00 UTC, rolling `nightly` prerelease, skipped when the default branch
   hasn't changed). The runners build with their own Visual Studio, not the one on the dev PC.

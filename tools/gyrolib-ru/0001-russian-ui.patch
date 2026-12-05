@@ -1,0 +1,224 @@
+diff --git a/include/gyrolib/gyrolib.h b/include/gyrolib/gyrolib.h
+index a6c2bab..699a3f2 100644
+--- a/include/gyrolib/gyrolib.h
++++ b/include/gyrolib/gyrolib.h
+@@ -507,7 +507,7 @@ GL_API int32_t GL_CALL gl_choice_at(const gl_context*,const char* id,uint32_t in
+ GL_API const char* GL_CALL gl_choice_description(const gl_context*,const char* id,double value);
+ GL_API int32_t GL_CALL gl_action(gl_context*,const char* id);
+ GL_API void GL_CALL gl_reset_settings(gl_context*);
+-GL_API int32_t GL_CALL gl_set_language(gl_context*,const char* language); /* en/fr/de/es/it/pt */
++GL_API int32_t GL_CALL gl_set_language(gl_context*,const char* language); /* en/fr/de/es/it/pt/ru */
+ GL_API const char* GL_CALL gl_get_language(const gl_context*);
+ GL_API const char* GL_CALL gl_text(const gl_context*,const char* key); /* static lifetime */
+ /* Optional panel shortcut: 1..24 means F1..F24; 0 disables keyboard opening.
+diff --git a/src/overlay.cpp b/src/overlay.cpp
+index 909356b..3dccffd 100644
+--- a/src/overlay.cpp
++++ b/src/overlay.cpp
+@@ -6,6 +6,7 @@
+ #define NOMINMAX
+ #define WIN32_LEAN_AND_MEAN
+ #include <windows.h>
++#include <gyrolib/windows_panel_font.hpp>
+ #include <windowsx.h>
+ #include <dxgi1_4.h>
+ #include <wrl/client.h>
+@@ -288,7 +289,7 @@ int32_t GL_CALL gl_overlay_dx12_init(gl_overlay* o,const gl_overlay_dx12_desc* d
+     if(!o->imgui)return cleanup(fail("ImGui allocation",GL_LIMIT));
+     ContextScope scope(o->imgui);auto& io=ImGui::GetIO();io.IniFilename=nullptr;io.LogFilename=nullptr;
+     io.ConfigFlags=ImGuiConfigFlags_NavEnableKeyboard|ImGuiConfigFlags_NavEnableGamepad|ImGuiConfigFlags_NoMouseCursorChange;
+-    io.Fonts->AddFontDefaultVector();io.BackendPlatformName="gyrolib_win32_forwarded";ImGui::StyleColorsDark();
++    gyrolib::add_windows_panel_font(*io.Fonts);io.BackendPlatformName="gyrolib_win32_forwarded";ImGui::StyleColorsDark();
+     ImGui_ImplDX12_InitInfo info{};info.Device=o->device.Get();info.CommandQueue=o->queue.Get();info.NumFramesInFlight=sc.BufferCount;
+     info.RTVFormat=o->hdr?DXGI_FORMAT_R8G8B8A8_UNORM:sc.Format;info.SrvDescriptorHeap=o->srv.Get();info.UserData=o;
+     info.SrvDescriptorAllocFn=[](ImGui_ImplDX12_InitInfo* i,D3D12_CPU_DESCRIPTOR_HANDLE* cpu,D3D12_GPU_DESCRIPTOR_HANDLE* gpu){
+diff --git a/src/panel.cpp b/src/panel.cpp
+index aa7ad5c..a9a90c7 100644
+--- a/src/panel.cpp
++++ b/src/panel.cpp
+@@ -129,12 +129,14 @@ static void draw_header(gl_panel* p,float scale,bool& open){
+     }
+     ImGui::SetCursorPos(ImVec2(inset,8*scale));ImGui::AlignTextToFramePadding();
+     ImGui::TextUnformatted(title.c_str());if(shortened)help(shortcuts.c_str());
+-    const char* languages[]={"English","Français","Deutsch","Español","Italiano","Português"};
+-    const char* codes[]={"en","fr","de","es","it","pt"};
+-    int language=0;for(int i=0;i<6;++i)if(std::strcmp(gl_get_language(c),codes[i])==0)language=i;
++    const char* languages[]={"English","Français","Deutsch","Español","Italiano","Português","Русский"};
++    const char* codes[]={"en","fr","de","es","it","pt","ru"};
++    constexpr int language_count=sizeof(codes)/sizeof(codes[0]);
++    static_assert(sizeof(languages)==sizeof(codes));
++    int language=0;for(int i=0;i<language_count;++i)if(std::strcmp(gl_get_language(c),codes[i])==0)language=i;
+     ImGui::SameLine(language_x);
+     ImGui::SetNextItemWidth(language_width);
+-    if(ImGui::Combo("##language",&language,languages,6))p->result=panel_command(p,{gyrolib_panel_detail::Language,codes[language]});
++    if(ImGui::Combo("##language",&language,languages,language_count))p->result=panel_command(p,{gyrolib_panel_detail::Language,codes[language]});
+     help(gl_text(c,"ui.language"));
+     ImGui::SameLine(0,gap);if(ImGui::Button("×##close",ImVec2(close_width,0)))open=false;
+     help(gl_text(c,"ui.close"));
+diff --git a/src/settings.cpp b/src/settings.cpp
+index ee12860..6bb333f 100644
+--- a/src/settings.cpp
++++ b/src/settings.cpp
+@@ -59,7 +59,7 @@ int save_change(gl_context* c){
+ }
+ bool known_language(const char* language){
+     if(!language)return false;
+-    for(const char* known:{"en","fr","de","es","it","pt"})if(std::strcmp(language,known)==0)return true;
++    for(const char* known:{"en","fr","de","es","it","pt","ru"})if(std::strcmp(language,known)==0)return true;
+     return false;
+ }
+ const char* action_ids[]={"calibration.begin","calibration.cancel","settings.reset","settings.save","settings.recommended"};
+@@ -515,18 +515,16 @@ void GL_CALL gl_reset_settings(gl_context* c) try {
+     c->settings_save_result=save_change(c);
+ } catch (...) {if(c)c->settings_save_result=GL_LIMIT;}
+ int32_t GL_CALL gl_set_language(gl_context* c,const char* language) try {
+-    if(!c||!language)return GL_INVALID;
++    if(!c||!known_language(language))return GL_INVALID;
+     if(c->language==language)return GL_OK;
+-    for(const char* known:{"en","fr","de","es","it","pt"})if(std::strcmp(language,known)==0){
+-        c->language=language;
+-        for(auto& [id,state]:c->gameplay_contexts) {
+-            for(int field=0;field<SettingCount;++field)if(profile_setting(field)){
+-                state.setting_labels[field]=state.label+" / "+gl_text(c,definitions[field].key);
+-                state.setting_descriptions[field]=gl_text(c,definitions[field].description);
+-            }
++    c->language=language;
++    for(auto& [id,state]:c->gameplay_contexts) {
++        for(int field=0;field<SettingCount;++field)if(profile_setting(field)){
++            state.setting_labels[field]=state.label+" / "+gl_text(c,definitions[field].key);
++            state.setting_descriptions[field]=gl_text(c,definitions[field].description);
+         }
+-        c->emit(GL_EVENT_CONTEXT,2);return save_change(c);}
+-    return GL_INVALID;
++    }
++    c->emit(GL_EVENT_CONTEXT,2);return save_change(c);
+ } catch (...) {return GL_LIMIT;}
+ const char* GL_CALL gl_text(const gl_context* c,const char* key) {return translate(c?std::string_view(c->language):std::string_view("en"),key);}
+ const char* GL_CALL gl_get_language(const gl_context* c){return c?c->language.c_str():"en";}
+diff --git a/tests/localization_tests.cpp b/tests/localization_tests.cpp
+index 39f312e..b693eeb 100644
+--- a/tests/localization_tests.cpp
++++ b/tests/localization_tests.cpp
+@@ -14,6 +14,7 @@ int main() {
+         {"fr","SensitivityX","SENSIBILITÉ X"},
+         {"de","GyroEnabled","GYROSKOP"},
+         {"pt","GyroEnabled","GIROSCÓPIO"},
++        {"ru","ui.language","Язык"},
+         {"pt","InvertYaw","INVERTER GUINADA"},
+         {"de","InvertRoll","ROLLEN INVERTIEREN"},
+         {"es","GyroEnabled","GIROSCOPIO"},
+diff --git a/tests/overlay_tests.cpp b/tests/overlay_tests.cpp
+index 6ac86b9..65834ac 100644
+--- a/tests/overlay_tests.cpp
++++ b/tests/overlay_tests.cpp
+@@ -19,6 +19,7 @@
+ #include <stdexcept>
+ #ifdef GL_OVERLAY_TEST_HOST_IMGUI
+ #include <imgui.h>
++#include <gyrolib/windows_panel_font.hpp>
+ #endif
+ using Microsoft::WRL::ComPtr;
+ #define CHECK(x) do {if(!(x)){std::fprintf(stderr,"overlay:%d %s (%s)\n",__LINE__,#x,gl_overlay_error());throw std::runtime_error(#x);}}while(0)
+@@ -241,7 +242,14 @@ int main(int argc,char** argv)try{
+     CHECK(gl_overlay_destroy(o)==GL_INVALID);CHECK(gl_overlay_capture(o)==0);
+     gl_overlay_dx12_desc desc{sizeof(desc),GL_OVERLAY_ABI_VERSION,0,0,g.window,g.swap.Get(),g.queue.Get()};
+ #ifdef GL_OVERLAY_TEST_HOST_IMGUI
+-    ImGuiContext* host_imgui{};render.run([&]{host_imgui=ImGui::CreateContext();});
++    ImGuiContext* host_imgui{};
++    render.run([&]{
++        host_imgui=ImGui::CreateContext();
++        auto* font=gyrolib::add_windows_panel_font(*ImGui::GetIO().Fonts);
++        CHECK(font->IsGlyphInFont('A'));
++        for (ImWchar letter=0x0410;letter<=0x044f;++letter) CHECK(font->IsGlyphInFont(letter));
++        CHECK(font->IsGlyphInFont(0x0401)&&font->IsGlyphInFont(0x0451));
++    });
+ #endif
+     render.run([&]{auto invalid=desc;invalid.size=0;CHECK(gl_overlay_dx12_init(o,&invalid)==GL_INVALID);
+         invalid=desc;invalid.color_space=12;CHECK(gl_overlay_dx12_init(o,&invalid)==GL_UNAVAILABLE);
+diff --git a/tests/runtime_distribution.ps1 b/tests/runtime_distribution.ps1
+index f67710a..8292473 100644
+--- a/tests/runtime_distribution.ps1
++++ b/tests/runtime_distribution.ps1
+@@ -1,6 +1,16 @@
+ param([string]$BuildRoot,[string]$Config='Release',[switch]$Desktop)
+ $ErrorActionPreference='Stop'
+-$testRoot=Join-Path ([IO.Path]::GetFullPath($BuildRoot)) ('package-tests\'+[guid]::NewGuid().ToString())
++# The runtime combines the cache path with a SHA-256 directory and a temporary GUID suffix.
++# Allow a deep checkout or a redirected TEMP without losing the spaces/non-ASCII path coverage.
++$testName='gl-test-'+[guid]::NewGuid().ToString('N')
++$runtimeTail='\cache utilisateur é\'+('0'*64)+'\gyrolib_sensor_worker.exe{'+('0'*36)+'}.tmp'
++$testRoot=foreach($base in @($env:GYROLIB_TEST_SCRATCH,(Join-Path ([IO.Path]::GetFullPath($BuildRoot)) 'package-tests'),
++                            [IO.Path]::GetTempPath(),[Environment]::GetFolderPath('LocalApplicationData'))){
++    if(!$base -or ![IO.Path]::IsPathFullyQualified($base) -or $base.StartsWith('\\')){continue}
++    $candidate=Join-Path $base $testName
++    if(($candidate.Length+$runtimeTail.Length) -lt 260){$candidate;break}
++}
++if(!$testRoot){throw 'Set TEMP to a short local path for the GyroLib distribution test.'}
+ $stage=Join-Path $testRoot 'jeu avec espaces é'
+ $cache=Join-Path $testRoot 'cache utilisateur é'
+ New-Item -ItemType Directory -Path $stage -Force | Out-Null
+diff --git a/tests/settings_file_tests.cpp b/tests/settings_file_tests.cpp
+index 0de371f..7b9387f 100644
+--- a/tests/settings_file_tests.cpp
++++ b/tests/settings_file_tests.cpp
+@@ -28,6 +28,13 @@ int main() try {
+     CHECK(gl_setting_set(c.get(),"context.1.sensitivity_x",12.5)==GL_OK);gl_reset_settings(c.get());
+     CHECK(gl_get_menu_key(c.get())==0);CHECK(read(fs::u8path(path)).find("ui.menu_key=\n")!=std::string::npos);
+     CHECK(gl_load_settings(c.get(),path.c_str())==GL_OK);CHECK(gl_get_menu_key(c.get())==0);
++    CHECK(gl_set_language(c.get(),"ru")==GL_OK);
++    CHECK(read(fs::u8path(path)).find("ui.language=ru\n")!=std::string::npos);
++    {
++        gyrolib::Context restored;
++        CHECK(gl_load_settings(restored.get(),path.c_str())==GL_OK);
++        CHECK(std::string(gl_get_language(restored.get()))=="ru");
++    }
+     CHECK(gl_set_menu_key(c.get(),25)==GL_INVALID);CHECK(gl_get_menu_key(c.get())==0);
+     CHECK(gl_get_gamepad_menu_shortcut(c.get())==1);
+     CHECK(gl_set_gamepad_menu_shortcut(c.get(),0)==GL_OK);
+diff --git a/tools/generate_localization.ps1 b/tools/generate_localization.ps1
+index fa409bc..246f800 100644
+--- a/tools/generate_localization.ps1
++++ b/tools/generate_localization.ps1
+@@ -15,7 +15,7 @@ $testRows.Add('// Generated by tools/generate_localization.ps1; all shipped tran
+ $english = Get-Content (Join-Path $projectRoot 'localization/en.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+ # Match the bytewise C++ lookup order; culture-sensitive sorting is incorrect
+ # for mixed-case keys and punctuation.
+-foreach($lang in @('de','en','es','fr','it','pt')) {
++foreach($lang in @('de','en','es','fr','it','pt','ru')) {
+     $data = Get-Content (Join-Path $projectRoot "localization/$lang.json") -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+     foreach($key in $english.Keys) { if(!$data.Contains($key)) { throw "Missing translation: $lang/$key" } }
+     foreach($key in $data.Keys) {
+diff --git a/include/gyrolib/windows_panel_font.hpp b/include/gyrolib/windows_panel_font.hpp
+new file mode 100644
+--- /dev/null
++++ b/include/gyrolib/windows_panel_font.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++
++#include <imgui.h>
++#include <windows.h>
++#include <filesystem>
++
++namespace gyrolib {
++
++// Keep ImGui's default face and fill in missing glyphs from the system font.
++// The atlas owns the merged font data for the lifetime of the ImGui context.
++inline ImFont* add_windows_panel_font(ImFontAtlas& atlas) {
++    ImFont* font = atlas.AddFontDefaultVector();
++    wchar_t directory[MAX_PATH];
++    const UINT length = GetWindowsDirectoryW(directory, MAX_PATH);
++    if (length == 0 || length >= MAX_PATH) return font;
++
++    const auto fonts = std::filesystem::path(directory) / L"Fonts";
++    ImFontConfig config;
++    config.MergeMode = true;
++    config.Flags |= ImFontFlags_NoLoadError;
++    for (const auto* name : {L"segoeui.ttf", L"arial.ttf"}) {
++        const auto path = (fonts / name).u8string();
++        if (atlas.AddFontFromFileTTF(reinterpret_cast<const char*>(path.c_str()), 0.0f, &config))
++            break;
++    }
++    return font;
++}
++
++}

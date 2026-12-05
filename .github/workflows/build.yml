@@ -3,6 +3,10 @@
 name: Build
 
 on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/russian-interface
   workflow_call:
     inputs:
       release_name:
@@ -26,11 +30,11 @@ jobs:
         with:
           python-version: "3.13"
 
-      # third_party/ is git-ignored: GyroLib SDK, MinHook, ImGui and Vulkan-Headers come from tools/fetch-deps.sh, and the
+      # Cache the pinned dependencies and both localized GyroLib SDKs.
       - uses: actions/cache@v6
         with:
           path: third_party
-          key: third-party-${{ hashFiles('tools/gyrolib-sdk.sh', 'tools/fetch-deps.sh', 'tools/build-gyrolib-x86.sh', 'tools/gyrolib-x86/*.patch') }}
+          key: third-party-${{ hashFiles('tools/gyrolib-sdk.sh', 'tools/fetch-deps.sh', 'tools/build-gyrolib-sdk.sh', 'tools/gyrolib-ru/*', 'tools/gyrolib-x86/*.patch') }}
 
       - name: Fetch dependencies
         run: bash tools/fetch-deps.sh
