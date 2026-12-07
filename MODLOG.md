@@ -22,6 +22,13 @@ or gyro to stick.
   passed 1,618 checks and the x64 proxy suite passed 32. A separate GyroLib SDK rebuild failed
   `sdk_audit_loop_persistence`. The update uses the existing GyroLib DLL.
 
+- 2026-12-07 **Russian on-screen diagnostics.** The 1.14.0 Unity probe used English instructions with the panel
+  set to Russian. The Unity and Unreal camera probes and their engine notices now follow the Russian panel setting
+  for instructions, progress, saved results and errors. The F9 drift trace marker and stick fallback diagnostic
+  notices follow it too. The technical log entries keep their existing wording. Checked language selection
+  and formatting for Russian and the English fallback. The x64 and x86 unit suites and x64 proxy tests
+  passed. The updated x64 proxy was installed in Valheim and its SHA-256 verified.
+
 - 2026-12-06 **Horizon Zero Dawn Remastered 1.5.89.0 (Decima): orbit camera in the single-player session.**
   The original Horizon local-player pattern `kHzdLocalPlayer` and the Forbidden West angle pattern `kCompAngles`
   each had zero matches. The full guided scan was stopped after an RTTI search found one

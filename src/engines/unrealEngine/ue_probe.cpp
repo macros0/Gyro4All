@@ -3,6 +3,7 @@
 #include "engine.hpp"
 #include "host.hpp"
 #include "log.hpp"
+#include "notice_text.hpp"
 #include "notify.hpp"
 #include "probe_key.hpp"
 #include "settings.hpp"
@@ -134,14 +135,18 @@ Written write_suggestion(bool& usable, bool& verified) {
 void notify_manual_diff() {
     bool usable = false, verified = false;
     const Written written = write_suggestion(usable, verified);
-    std::wstring text = L"Gyro4All probe: diff done.\n";
+    std::wstring text = notice_text(L"Gyro4All probe: diff done.\n", L"Снимки камеры сравнены.\n");
     if (written == Written::Nothing)
-        text += L"Turn the camera with the right stick, then F7/F8 again (two diffs are needed).";
+        text += notice_text(L"Turn the camera with the right stick, then F7/F8 again (two diffs are needed).",
+                            L"Нужно два сравнения. Нажмите F7, поверните камеру правым стиком и нажмите F8 ещё раз.");
     else if (usable)
-        text += L"Unverified guess written to Gyro4All\\profiles\\" + settings::exe_stem() +
-                L".suggested.ini\nFor a verified profile, use the automatic probe (Probe=1 without F7/F8).";
+        text += notice_text(L"Unverified guess written to Gyro4All\\profiles\\{}.suggested.ini\n"
+                            L"For a verified profile, use the automatic probe (Probe=1 without F7/F8).",
+                            L"Предварительный профиль сохранён в Gyro4All\\profiles\\{}.suggested.ini.\n"
+                            L"Для проверки включите автоматический поиск (Probe=1) и дождитесь результата, не нажимая F7 и F8.", settings::exe_stem());
     else
-        text += L"No camera rotation found yet (see Gyro4All-probe.log).";
+        text += notice_text(L"No camera rotation found yet (see Gyro4All-probe.log).",
+                            L"Поворот камеры пока не найден. Подробности в Gyro4All-probe.log.");
     notify::show(text, written == Written::Nothing ? 10 : 20);
 }
 
@@ -239,9 +244,9 @@ void next_candidate() {
     g_test.attempts = 0;
     g_test.phase = LiveTest::Settle;  // a turn still written (undo failed) is undone there, before the next test
     if (g_test.index < g_test.queue.size()) {
-        notify::show(std::format(L"Gyro4All probe: testing rotation {} of {}{}.\nDON'T TOUCH THE CONTROLLER (the camera "
-                                 L"twitches a little).",
-                                 g_test.index + 1, g_test.queue.size(), g_test.round == 2 ? L" (second round)" : L""),
+        notify::show(notice_text(L"Gyro4All probe: testing rotation {} of {}{}.\nDON'T TOUCH THE CONTROLLER (the camera twitches a little).",
+                                 L"Проверяем поворот {} из {}{}.\nПоложите геймпад. Камера слегка сдвинется.",
+                                 g_test.index + 1, g_test.queue.size(), g_test.round == 2 ? notice_text(L" (second round)", L" (повторная проверка)") : L""),
                      8);
         return;
     }
@@ -254,7 +259,8 @@ void next_candidate() {
         g_test.round = 2;
         probe_log("probe test: second round, %zu rotation(s)", g_test.queue.size());
         if (!g_test.queue.empty()) {
-            notify::show(std::format(L"Gyro4All probe: second round, rotation 1 of {}.\nDON'T TOUCH THE CONTROLLER.",
+            notify::show(notice_text(L"Gyro4All probe: second round, rotation 1 of {}.\nDON'T TOUCH THE CONTROLLER.",
+                                     L"Повторная проверка. Поворот 1 из {}.\nОставьте геймпад неподвижным.",
                                      g_test.queue.size()),
                          8);
             return;
@@ -311,7 +317,8 @@ void abort_test(const Scene& s, const char* why) {
     const ULONGLONG now = GetTickCount64();
     if (now - g_test.last_pause_notice > 4000) {
         g_test.last_pause_notice = now;
-        notify::show(L"Gyro4All probe: test paused. Stay in game and DON'T TOUCH THE CONTROLLER.", 5);
+        notify::show(notice_text(L"Gyro4All probe: test paused. Stay in game and DON'T TOUCH THE CONTROLLER.",
+                                 L"Проверка приостановлена. Вернитесь к игре и оставьте геймпад неподвижным."), 5);
     }
 }
 
@@ -329,8 +336,10 @@ bool start_tests() {
     probe_log("probe test: %zu rotation(s) to test after %d captures", g_test.queue.size(), g_auto.captures);
     log("probe: live test of %zu rotation(s) that followed the camera (the player must not touch the controller)",
         g_test.queue.size());
-    notify::show(std::format(L"Gyro4All probe: {} captures done. Now testing {} rotation(s) live.\n"
+    notify::show(notice_text(L"Gyro4All probe: {} captures done. Now testing {} rotation(s) live.\n"
                              L"Stay in game and DON'T TOUCH THE CONTROLLER: the camera will twitch a little.",
+                             L"Записано движений: {}. Вариантов поворота для проверки: {}.\n"
+                             L"Оставайтесь в игре и положите геймпад. Камера несколько раз слегка сдвинется.",
                              g_auto.captures, g_test.queue.size()),
                  10);
     return true;
@@ -360,8 +369,10 @@ bool start_pitch_tests() {
               g_test.queue.size());
     log("probe: %s turns yaw only: live test of %zu rotation(s) that followed the camera's pitch alone",
         group_text(groups.front()).c_str(), g_test.queue.size());
-    notify::show(std::format(L"Gyro4All probe: found the yaw, now testing {} rotation(s) for the pitch.\nDON'T TOUCH THE "
+    notify::show(notice_text(L"Gyro4All probe: found the yaw, now testing {} rotation(s) for the pitch.\nDON'T TOUCH THE "
                              L"CONTROLLER (the camera twitches up and down a little).",
+                             L"Поворот влево и вправо найден. Вариантов наклона для проверки: {}.\n"
+                             L"Оставьте геймпад неподвижным. Камера слегка качнётся вверх и вниз.",
                              g_test.queue.size()),
                  10);
     return true;
@@ -432,16 +443,18 @@ void learn_camera(const ue::ProbeGroup& g, bool yaw_only, const ue::ProbeGroup* 
             narrow(settings::profile_path()).c_str(), id, learned.label.c_str());
         probe_log("probe: camera learned: %s added to the profile as [View.%s] (Id=%u, Match=Camera)", rotation.c_str(),
                   key.c_str(), id);
-        notify::show(L"Gyro4All: camera found and VERIFIED, added to this game's profile.\nThe gyro turns it from now on "
-                     L"(no restart needed); the other cameras keep working.", 20);
+        notify::show(notice_text(L"Gyro4All: camera found and VERIFIED, added to this game's profile.\nThe gyro turns it from now on "
+                                 L"(no restart needed); the other cameras keep working.",
+                                 L"Камера проверена и добавлена в профиль игры.\nГироскоп уже управляет ею. Остальные камеры тоже доступны."), 20);
         profile_changed();
     } else if (r == AddResult::Duplicate) {
         log("probe: camera learned: %s is already view %u of the profile", rotation.c_str(), id);
-        notify::show(L"Gyro4All: camera found and VERIFIED; the profile already has it.\nThe gyro switches to it when "
-                     L"the camera follows it.", 15);
+        notify::show(notice_text(L"Gyro4All: camera found and VERIFIED; the profile already has it.\nThe gyro switches to it when "
+                                 L"the camera follows it.", L"Камера проверена и уже есть в профиле.\nГироскоп переключится на неё, когда игра её задействует."), 15);
     } else {
         log("probe: camera learned (%s) but %s couldn't be written", rotation.c_str(), narrow(settings::profile_path()).c_str());
-        notify::show(L"Gyro4All: camera found, but the game's profile couldn't be written.\nSee Gyro4All\\Gyro4All.log.", 15);
+        notify::show(notice_text(L"Gyro4All: camera found, but the game's profile couldn't be written.\nSee Gyro4All\\Gyro4All.log.",
+                                 L"Камера найдена. Сохранить профиль не удалось.\nПодробности в Gyro4All\\Gyro4All.log."), 15);
     }
     g_auto.done = true;
     if (!g_probe_runtime) disable_probe();
@@ -466,10 +479,11 @@ bool learn_pitch_of_base(const ue::ProbeGroup& yaw, const ue::ProbeGroup& pitch)
            : "the profile couldn't be written");
     probe_log("probe: camera learned: yaw in %s, pitch in %s (%s)", group_text(yaw).c_str(), group_text(pitch).c_str(),
               ok ? ("[View." + base->key + "] PitchObject=").c_str() : "profile not written");
-    notify::show(ok ? L"Gyro4All: the camera's pitch found and VERIFIED, added to this game's profile.\nThe gyro turns "
-                      L"yaw and pitch from now on (no restart needed)."
-                    : L"Gyro4All: the camera's pitch found, but the game's profile couldn't be written.\nSee "
-                      L"Gyro4All\\Gyro4All.log.",
+    notify::show(ok ? notice_text(L"Gyro4All: the camera's pitch found and VERIFIED, added to this game's profile.\nThe gyro turns "
+                                  L"yaw and pitch from now on (no restart needed).",
+                                  L"Наклон камеры проверен и добавлен в профиль. Теперь гироскоп управляет обеими осями.")
+                    : notice_text(L"Gyro4All: the camera's pitch found, but the game's profile couldn't be written.\nSee Gyro4All\\Gyro4All.log.",
+                                  L"Наклон камеры найден. Сохранить профиль не удалось.\nПодробности в Gyro4All\\Gyro4All.log."),
                  20);
     if (ok) profile_changed();
     g_auto.done = true;
@@ -515,29 +529,42 @@ void finish_tests() {
     if (verified) {
         g_auto.done = true;
         log("probe: done, a rotation moved the camera in both rounds of the live test");
-        const bool off = written != Written::Nothing && disable_probe();
-        const std::wstring probe_off = off ? L"The probe is now off (Probe=0)." : L"Then set Probe=0 in Gyro4All\\Gyro4All.ini.";
+        if (written == Written::Nothing) {
+            notify::show(notice_text(L"Gyro4All: the camera was verified, but the profile couldn't be saved.\nSee Gyro4All\\Gyro4All-probe.log.",
+                                     L"Камера проверена. Сохранить профиль не удалось.\nПодробности в Gyro4All\\Gyro4All-probe.log."), 30);
+            return;
+        }
+        const std::wstring probe_off = disable_probe()
+            ? notice_text(L"The probe is now off (Probe=0).", L"Поиск камеры отключён (Probe=0).")
+            : notice_text(L"Then set Probe=0 in Gyro4All\\Gyro4All.ini.", L"Задайте Probe=0 в Gyro4All\\Gyro4All.ini.");
         notify::show(written == Written::Profile
-                         ? L"Gyro4All: camera found and VERIFIED, profile created.\nRESTART THE GAME: the gyro will then "
-                           L"turn the camera.\n" + probe_off
-                         : L"Gyro4All: camera found and VERIFIED.\nThis game already has a profile, so it went to " + file +
-                               L"\nRename it to " + settings::exe_stem() + L".ini (replacing the old one), then RESTART THE GAME: "
-                               L"the gyro will then turn the camera.\n" + probe_off,
+                         ? notice_text(L"Gyro4All: camera found and VERIFIED, profile created.\nRESTART THE GAME: the gyro will then turn the camera.\n{}",
+                                       L"Камера проверена. Профиль создан.\nПерезапустите игру, чтобы управлять камерой гироскопом.\n{}", probe_off)
+                         : notice_text(L"Gyro4All: camera found and VERIFIED.\nThis game already has a profile, so it went to {}\n"
+                                       L"Rename it to {}.ini (replacing the old one), then RESTART THE GAME: the gyro will then turn the camera.\n{}",
+                                       L"Камера проверена. Новый профиль сохранён в {}.\n"
+                                       L"Переименуйте файл в {}.ini с заменой прежнего профиля и перезапустите игру.\n{}",
+                                       file, settings::exe_stem(), probe_off),
                      30);
         return;
     }
     if (g_auto.captures >= kMaxAutoCaptures) {
         g_auto.done = true;
         log("probe: done, no rotation moved the camera in the live test");
-        notify::show(L"Gyro4All probe: no rotation moved the camera, so no profile was created.\n" +
-                         (usable ? L"An unverified guess is in " + file + L" (it will probably not work).\n" : std::wstring()) +
-                         L"See Gyro4All\\Gyro4All-probe.log. The gyro works again (default camera).",
+        const std::wstring suggestion = usable && written == Written::Suggested
+            ? notice_text(L"An unverified guess is in {} (it will probably not work).\n",
+                          L"В {} сохранён предварительный вариант. Он может не подойти.\n", file) : L"";
+        notify::show(notice_text(L"Gyro4All probe: no rotation moved the camera, so no profile was created.\n{}"
+                                 L"See Gyro4All\\Gyro4All-probe.log. The gyro works again (default camera).",
+                                 L"Ни один вариант не повернул камеру. Профиль не создан.\n{}"
+                                 L"Подробности в Gyro4All\\Gyro4All-probe.log. Гироскоп снова управляет камерой по умолчанию.", suggestion),
                      30);
         if (g_probe_runtime) probe_end("no rotation moved the camera");
         return;
     }
-    notify::show(L"Gyro4All probe: none of these rotations moved the camera.\nTurn the camera again with the RIGHT "
-                 L"STICK or the MOUSE (more than 30°), then stop, to find more.",
+    notify::show(notice_text(L"Gyro4All probe: none of these rotations moved the camera.\nTurn the camera again with the RIGHT "
+                             L"STICK or the MOUSE (more than 30°), then stop, to find more.",
+                             L"Ни один вариант не повернул камеру.\nПоверните её правым стиком или мышью ещё раз больше чем на 30° и остановитесь."),
                  15);
 }
 
@@ -716,8 +743,8 @@ void automatic(const Scene& s) {
         ++g_auto.captures;
         probe_log("probe: automatic capture %d: the camera turned %.0f degrees sideways and %.0f up/down", g_auto.captures, dy, dp);
         if (ue::probe_diff(false) == 0) {
-            notify::show(L"Gyro4All probe: capture " + std::to_wstring(g_auto.captures) +
-                         L" could not be compared (see Gyro4All-probe.log).\nKeep turning with the right stick.");
+            notify::show(notice_text(L"Gyro4All probe: capture {} could not be compared (see Gyro4All-probe.log).\nKeep turning with the right stick.",
+                                     L"Не удалось сравнить запись №{}. Подробности в Gyro4All-probe.log.\nЕщё раз поверните камеру правым стиком.", g_auto.captures));
             return;
         }
         g_auto.target_class = ue::class_of(s.view_target);
@@ -732,11 +759,15 @@ void automatic(const Scene& s) {
         if (g_auto.captures >= kCapturesForTest && start_tests()) return;
         if (g_auto.captures >= kMaxAutoCaptures) return finish_tests();
         notify::show(g_auto.captures < kCapturesForTest
-                         ? std::format(L"Gyro4All probe: capture {} of {} done.\nTurn the camera again with the RIGHT STICK "
+                         ? notice_text(L"Gyro4All probe: capture {} of {} done.\nTurn the camera again with the RIGHT STICK "
                                        L"or MOUSE (more than 30°, also up or down), then stop.",
+                                       L"Записан поворот {} из {}.\nЕщё раз поверните камеру правым стиком или мышью больше чем на 30°, "
+                                       L"посмотрите также вверх или вниз и остановитесь.",
                                        g_auto.captures, kCapturesForTest)
-                         : std::format(L"Gyro4All probe: capture {} done, no new rotation to test yet.\nTurn the camera again "
+                         : notice_text(L"Gyro4All probe: capture {} done, no new rotation to test yet.\nTurn the camera again "
                                        L"with the RIGHT STICK or MOUSE (more than 30°), then stop.",
+                                       L"Записан поворот {}. Для проверки нужно ещё одно движение.\n"
+                                       L"Поверните камеру правым стиком или мышью больше чем на 30° и остановитесь.",
                                        g_auto.captures),
                      10);
         return;
@@ -755,9 +786,10 @@ void automatic(const Scene& s) {
             log("probe: automatic capture ready: turn the camera with the RIGHT STICK or the MOUSE (more than 30 degrees), "
                 "stop, and repeat; after %d captures the rotations found are tested live; the gyro is paused meanwhile",
                 kCapturesForTest);
-            notify::show(L"Gyro4All probe ready to find the camera. In game, turn the camera with the RIGHT STICK or MOUSE "
-                         L"(more than 30°), then stop. Repeat 3 times.\nThen don't touch the controller while "
-                         L"the probe tests what it found.",
+            notify::show(notice_text(L"Gyro4All probe ready to find the camera. In game, turn the camera with the RIGHT STICK or MOUSE "
+                                     L"(more than 30°), then stop. Repeat 3 times.\nThen don't touch the controller while the probe tests what it found.",
+                                     L"Поиск камеры готов. Трижды поверните камеру правым стиком или мышью больше чем на 30°. "
+                                     L"После каждого поворота остановитесь.\nЗатем положите геймпад и дождитесь окончания проверки."),
                          30);
         }
     }
@@ -813,10 +845,12 @@ void probe_start(bool automatic) {
         g_auto.announced = true;  // this notice replaces the usual "probe ready" one
         const std::wstring cancel = g_probe_key.name.empty()
                                         ? std::wstring()
-                                        : L" " + std::wstring(g_probe_key.name.begin(), g_probe_key.name.end()) + L" cancels.";
-        notify::show(L"Gyro4All: this camera ignores the gyro. To teach it to Gyro4All, turn the camera with the RIGHT "
-                     L"STICK or MOUSE (more than 30°), then stop. Repeat 3 times.\nThen don't touch the controller for a "
-                     L"few seconds." + cancel,
+                                        : notice_text(L" {} cancels.", L" Для отмены нажмите {}.",
+                                                      std::wstring(g_probe_key.name.begin(), g_probe_key.name.end()));
+        notify::show(notice_text(L"Gyro4All: this camera ignores the gyro. To teach it to Gyro4All, turn the camera with the RIGHT "
+                                 L"STICK or MOUSE (more than 30°), then stop. Repeat 3 times.\nThen don't touch the controller for a few seconds.{}",
+                                 L"Камера не реагирует на гироскоп. Трижды поверните её правым стиком или мышью больше чем на 30°. "
+                                 L"После каждого поворота остановитесь.\nЗатем оставьте геймпад неподвижным на несколько секунд.{}", cancel),
                      20);
     }
 }
@@ -860,7 +894,7 @@ void probe_hotkey(const Scene& s) {
         } else {
             undo_turn(s);
             probe_end("probe key");
-            notify::show(L"Gyro4All probe cancelled.", 5);
+            notify::show(notice_text(L"Gyro4All probe cancelled.", L"Поиск камеры отменён."), 5);
         }
     }
 }
@@ -870,7 +904,8 @@ void auto_probe_watch() {
     const ULONGLONG now = GetTickCount64();
     if (g_auto.captures == 0 && now - g_probe_started_at > 45000) {
         probe_end("AutoProbe: no camera turn with the stick or mouse in 45 s");
-        notify::show(L"Gyro4All: stopped looking for the camera (no turn with the stick or mouse).", 6);
+        notify::show(notice_text(L"Gyro4All: stopped looking for the camera (no turn with the stick or mouse).",
+                                 L"Поиск завершён: поворотов камеры стиком или мышью не обнаружено."), 6);
     }
 }
 

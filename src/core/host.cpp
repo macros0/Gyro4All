@@ -12,6 +12,7 @@
 #include "stick_camera.hpp"
 #include "stick_fallback.hpp"
 #include "nativepad.hpp"
+#include "notice_text.hpp"
 #include "notify.hpp"
 #include "overlay.hpp"
 #include "panel_host.hpp"
@@ -421,7 +422,7 @@ void trace_frame(uint64_t now_ns, bool camera, uint32_t new_samples, const gl_ou
     if (mark && !g_trace.mark_down) {
         std::fprintf(g_trace.file, "M,%llu\n", (unsigned long long)now_ns);
         log("trace: drift mark");
-        notify::show(L"Gyro4All: drift mark saved", 2);
+        notify::show(notice_text(L"Gyro4All: drift mark saved", L"Отметка дрейфа записана в журнал."), 2);
     }
     g_trace.mark_down = mark;
     if (camera)
@@ -1925,8 +1926,10 @@ void frame() {
             logged = true;
             log("stick fallback: off (StickFallback=0), and the engine has no hook for this game's camera: the gyro "
                 "can't turn it");
-            notify::show(L"Gyro4All: this game's camera wasn't found, and StickFallback=0 keeps the gyro off the right "
-                         L"stick: the gyro turns nothing (see Gyro4All.log)",
+            notify::show(notice_text(L"Gyro4All: this game's camera wasn't found, and StickFallback=0 keeps the gyro off the right "
+                                     L"stick: the gyro turns nothing (see Gyro4All.log)",
+                                     L"Камера не найдена. При StickFallback=0 гироскоп не управляет правым стиком.\n"
+                                     L"Подробности в Gyro4All.log."),
                          10);
         }
     } else if (f.no_camera || f.stick_pitch) {
@@ -1950,8 +1953,10 @@ void frame() {
                 phase = now_phase;
                 g_stick_fallback.force(phase == 0);
                 log("stick fallback test: %s for a minute", phase == 0 ? "forced on" : "detection only");
-                notify::show(phase == 0 ? L"Stick fallback test: the gyro turns the game's right stick for a minute"
-                                        : L"Stick fallback test: direct gyro writes for a minute",
+                notify::show(phase == 0 ? notice_text(L"Stick fallback test: the gyro turns the game's right stick for a minute",
+                                                     L"Проверка. В течение минуты гироскоп управляет правым стиком.")
+                                        : notice_text(L"Stick fallback test: direct gyro writes for a minute",
+                                                      L"Проверка. В течение минуты гироскоп управляет камерой напрямую."),
                              4);
             }
         }
@@ -2037,6 +2042,8 @@ bool right_stick_moving(bool* available) {
 bool mouse_moving() { return GetTickCount64() - g_mouse_moved_at.load() < 150; }
 
 bool panel_open() { return g_panel_busy; }
+
+const char* ui_language() { return g_gyro ? gl_get_language(g_gyro->get()) : windows_language(); }
 
 bool stick_hidden() { return g_stick_hidden; }
 

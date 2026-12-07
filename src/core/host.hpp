@@ -26,6 +26,8 @@ bool right_stick_moving(bool* available = nullptr);
 bool mouse_moving();
 // Gyro4All's or GyroLib's panel is open: its stick and mouse aren't the player's look input.
 bool panel_open();
+// The language selected in GyroLib's panel, for game-thread notices.
+const char* ui_language();
 // The game doesn't see the right stick now (the stick camera or flick stick has it): moving it can't turn the game's camera.
 bool stick_hidden();
 // The core's stick fallback gives the gyro's turn to the game as right-stick input.
