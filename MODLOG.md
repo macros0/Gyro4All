@@ -5,6 +5,23 @@ or gyro to stick.
 
 ## Findings
 
+- 2026-12-07 **Valheim (Steam build `27032906`, Unity Mono, single player).** The Steam Controller supplied
+  245–246 motion samples/s. The game rebuilt `Main Camera < _GameMain` after eight consecutive gyro writes.
+  The probe's +3° pitch test on `Player.m_lookPitch` moved the camera +3° (−1 field unit per degree up).
+  `Character.m_lookYaw`, inherited by `Player`, tracked yaw 1:1 (r = 1.000). The probe only logged this
+  quaternion. Both candidate fish floats and all four candidate Transforms, including `Player.m_eye`, failed
+  their yaw tests. In the installed assembly, `Player.SetMouseLook` updates both fields and clamps pitch to
+  ±89°. `Player.UpdateEyeRotation` composes them into the eye rotation that `GameCamera.GetCameraPosition`
+  reads from the local player. The profile uses the new Unity `YawQuaternionPath` binding for world yaw.
+  `GameCamera.UpdateCamera` sets vertical FOV from `GameCamera.m_fov` (constructor default 65°) and ordinary
+  wheel zoom changes `m_distance`. The unzoomed FOV in the scene was not measured. The user confirmed
+  gyro camera control in a single-player world. The fresh log binds `Player(Clone)`, reports Steam Input
+  handling the Steam Controller, and shows movement applied on both axes with 245 motion samples/s.
+  The controller's connection type was not recorded. The x64 update installs the proxy and profile over 1.14.0.
+  The installed GyroLib exports all 60 of the proxy's GyroLib imports. The x64 and x86 unit suites each
+  passed 1,618 checks and the x64 proxy suite passed 32. A separate GyroLib SDK rebuild failed
+  `sdk_audit_loop_persistence`. The update uses the existing GyroLib DLL.
+
 - 2026-12-05 **Russian settings UI.** The F10 language picker in GyroLib v1.4.0 now accepts and saves `ru`, and the
   Gyro4All settings window follows the same locale. Russian Windows selects it on first start. Both panel paths merge
   a Windows font into ImGui's default vector font for Cyrillic. The fork builds the localized GyroLib SDKs from the
