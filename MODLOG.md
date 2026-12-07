@@ -5,6 +5,58 @@ or gyro to stick.
 
 ## Findings
 
+- 2026-12-07 **Marvel's Spider-Man Remastered (Steam build `23986256`, exe 4.0630.0.0).**
+  `Spider-Man.exe` imports `WINMM.dll`. Installed the localized x64 Gyro4All 1.14.0 package as
+  `winmm.dll` beside the executable and verified all 55 installed files against the archive by SHA-256.
+  A Steam launch initialized GyroLib SDK 1.4.0 and the DX12 panel through Streamline's `CreateDXGIFactory2`.
+  GyroLib received motion samples. Engine detection fell back to Unreal, which did not find `GUObjectArray`.
+  There is no `Spider-Man.ini` profile. The log shows `view=none`, `gyro enabled=0` and zero camera updates.
+  The original 1.14.0 package displayed the unsupported-game notice in English with Russian selected.
+  Installed the x64 proxy from the Russian diagnostics update (`45304c3`). On the next Steam launch,
+  `UnrealEngine::engine_check` displayed the Russian notice over the difficulty menu after 60 seconds.
+  The x64 unit and proxy suites passed 1,618 and 32 checks respectively.
+  The main `Gyro4All.log` recorded 231–241 motion samples/s with a Steam Controller and Steam Input active.
+  The controller's connection type was not recorded. Camera updates stayed at zero. The session used `Probe=0`,
+  recorded no probe start, and created no `Gyro4All-probe.log`.
+  Offline PE triage found `.text` entropy 6.411 and no Denuvo, Themida, EasyAntiCheat or BattlEye strings.
+  MSVC RTTI identifies primary vtable candidates for `Camera2::FollowCamera` (`exe+0x38715C8`),
+  `Camera2::FollowCameraMover` (`exe+0x3871FD8`), `Camera2::CameraInputYawAndPitch` (`exe+0x4F520E0`),
+  `Camera2::CameraOrbitPivot` (`exe+0x4F52D58`) and `Camera2::CameraInputFOV` (`exe+0x4F53298`).
+  The first `guided.py --exe-only` pass picked `exe+0x723FC08`, whose direction stopped following the view after
+  two moves. The user had turned continuously. A targeted repeat with three separated moves found one live vtable
+  match each for `FollowCamera` and `FollowCameraMover`. The latter's `float` values at `+0x2B4` and `+0x2B8`
+  changed during all three moves. Code near `exe+0x1E1DB25` and `+0x1E1DB98` adds `+0x2BC` and `+0x2C0` to
+  these fields. A gameplay write test added 6° to `+0x2B4` (1.89987 → 2.00459 rad). The value held at all three
+  reads for about one second and was restored to 1.89987 rad. The user saw no camera movement. Direct control through
+  this field is unverified. A pointer search found no static or two-hop path to the mover with the bounds tested.
+  A writable-memory scan found one match for `Hero::HeroCameraManager` (vtable `exe+0x38B1DD0`), one for
+  `Hero::CombatCameraManager` (`exe+0x38B1320`), and a `Camera2::CameraSyncSystem` object at `exe+0x62A2268`
+  (vtable `exe+0x4F51B98`). No current `CameraFOVAnimator` or `CameraInputFOV` instance was found in the
+  scanned ranges. The gameplay view's source and FOV remain unverified.
+  Follow-up on a fresh Steam launch: `Hero::HeroCameraManager` slot 16 (`exe+0x90B760`) uses the view table at
+  `exe+0x60444D0`. `exe+0x1642040` reads the table's primary pointer at `+0x00`, the alternate at `+0x78`,
+  count at `+0xB0` and alternate flag at `+0x106`, then copies a 64-byte view transform at node `+0x0C`.
+  `exe+0x1642740` follows composite nodes (kind `2` at `+0x08`, child at `+0xC0`) to a
+  `Camera2::CameraTreeNodeCamera` (kind `1`, vtable `exe+0x3CF3730`, actor handle at `+0xB8`). The actor
+  resolver at `exe+0x15A0560` indexes the table at `[exe+0x7A44380]` with a `0xC0` stride, validates the
+  index against `exe+0x7A4439C`, and checks the handle's generation at record `+0x10`. The selected actor's
+  component descriptor `exe+0x6D04170` resolves to the current `Camera2::FollowCameraMover`. The component
+  lookup at `exe+0x16799A0` uses the hash table at actor record `+0x80` with size at `+0x88`.
+  Mover `float` values `+0x2B4` (yaw) and `+0x2B8` (opposite-sign pitch) tracked both measured turns in radians.
+  The view and mover deltas agreed within 0.12° on both axes with the offsets at `+0x2BC/+0x2C0` near zero.
+  A +6° write to the selected mover's yaw changed the live view matrix by +6.00–6.02°. Restoration brought the
+  matrix back to within 0.02° of baseline. Pitch was measured while turning the camera by hand.
+  `GetCameraFOVAction` at `exe+0x1E30650` uses descriptor `exe+0x7462340` to read `float +0x74` and convert
+  radians to degrees. On the active `Camera2::FollowCamera` the field read 1.134466 rad (65°). No matching
+  simple projection matrix was found in the searched writable memory. The FOV axis and zoom behavior still need a test.
+  Added the x64 Insomniac module for this executable. It verifies the PE fingerprint and selects the primary
+  `CameraTreeNodeCamera` with an active actor generation and a `FollowCameraMover`. The gyro turns `+0x2B4/+0x2B8`
+  directly. A visible cursor or a view that stops updating closes the gate. Alternate views and zoom compensation
+  are pending. With the new proxy installed, Steam selected `Insomniac`, initialized the DX12 panel, and reported
+  direct writes on both axes at up to 62 camera updates/s in the observed sample. The user confirmed both axes and
+  that the gyro stops in pause, with a Steam Controller on its wireless receiver and Steam Input active. Passed
+  1,629 x64 unit checks, 32 x64 proxy checks and 1,618 x86 unit checks. The local update carries version 1.14.0.
+
 - 2026-12-06 **Horizon Zero Dawn Remastered 1.5.89.0 (Decima): orbit camera in the single-player session.**
   The original Horizon local-player pattern `kHzdLocalPlayer` and the Forbidden West angle pattern `kCompAngles`
   each had zero matches. The full guided scan was stopped after an RTTI search found one
