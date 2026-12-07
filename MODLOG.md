@@ -22,6 +22,13 @@ or gyro to stick.
   passed 1,618 checks and the x64 proxy suite passed 32. A separate GyroLib SDK rebuild failed
   `sdk_audit_loop_persistence`. The update uses the existing GyroLib DLL.
 
+- 2026-12-07 **Russian on-screen diagnostics.** The 1.14.0 Unity probe used English instructions with the panel
+  set to Russian. The Unity and Unreal camera probes and their engine notices now follow the Russian panel setting
+  for instructions, progress, saved results and errors. The F9 drift trace marker and stick fallback diagnostic
+  notices follow it too. The technical log entries keep their existing wording. Checked language selection
+  and formatting for Russian and the English fallback. The x64 and x86 unit suites and x64 proxy tests
+  passed. The updated x64 proxy was installed in Valheim and its SHA-256 verified.
+
 - 2026-12-05 **Russian settings UI.** The F10 language picker in GyroLib v1.4.0 now accepts and saves `ru`, and the
   Gyro4All settings window follows the same locale. Russian Windows selects it on first start. Both panel paths merge
   a Windows font into ImGui's default vector font for Cyrillic. The fork builds the localized GyroLib SDKs from the
