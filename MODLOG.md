@@ -5,6 +5,25 @@ or gyro to stick.
 
 ## Findings
 
+- 2026-12-06 **Horizon Zero Dawn Remastered 1.5.89.0 (Decima): orbit camera in the single-player session.**
+  The original Horizon local-player pattern `kHzdLocalPlayer` and the Forbidden West angle pattern `kCompAngles`
+  each had zero matches. The full guided scan was stopped after an RTTI search found one
+  `ThirdPersonPlayerCameraComponent` (`exe+0x1A08F00` vtable) and ten `CameraOrbitFollow` instances
+  (`exe+0x1A061D0` vtable). In gameplay `component+0x70` pointed straight to the active orbit object. Its matrix
+  at `mode+0x108` was orthonormal. A guarded 12-degree yaw write changed the stored heading from -55.01 to -43.01
+  and held for one second before restoration. The user saw a brief camera movement but could not estimate the turn.
+  The component float at `+0xE8` read 70.0. Zoom and sustained camera control still need an in-game check.
+  The Decima module now recognizes the exact Remastered executable and reuses the guarded component scan and the
+  Horizon orbit rotation code. The original game retains its local-player lookup. The focused detection check
+  reproduced two failures on the old code and passed all seven cases after the change. The local MSVC x64 build
+  passed 50 GyroLib tests, 1617 Gyro4All checks and 32 proxy checks. The installed proxy matched the build hash.
+  The game detected Decima, opened the F10 panel, acquired the orbit camera after loading a save and logged nonzero
+  applied pitch and yaw. Two live samples showed 71 and 91 camera updates/s. A separate read-only sample observed
+  two orbit modes with `component+0xE8` at 70.0 horizontal degrees. Visual smoothness and zoom compensation remain
+  unconfirmed. Controller was Steam Controller with SISR reported by the user; connection type was not recorded.
+  Review kept the original port's component-matrix write and right-stick nudge on the original route. Remastered
+  uses the checked orbit matrices during transitions. The live observations above precede this restriction.
+
 - 2026-12-03 **Flick stick under Steam Input.** Before: Gyro4All declared `GL_HOST_NATIVE_STICK_SUPPRESSION` only while
   it showed the pad as its own XInput controller or the game read the Sony reports itself (`NativeFlickStick=1`). With
   Steam Input `xinput::frame` stands aside ("Steam Input handles the controller") and the game polls Steam's virtual pad
