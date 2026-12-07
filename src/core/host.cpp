@@ -576,6 +576,7 @@ const char* windows_language() {
     case LANG_SPANISH: return "es";
     case LANG_ITALIAN: return "it";
     case LANG_PORTUGUESE: return "pt";
+    case LANG_RUSSIAN: return "ru";
     default: return "en";
     }
 }

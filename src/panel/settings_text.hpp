@@ -1,11 +1,8 @@
 #pragma once
-// The Gyro4All settings window's texts in GyroLib's panel languages (gl_set_language / gl_get_language: en, fr, de,
-// es, it, pt). The window follows the language the player picked in GyroLib's panel; settings_ui.cpp reads it once per
-// frame. One row per text, the six languages side by side, so a missing translation shows in review (and the
-// static_assert below refuses an empty one). Terms follow GyroLib's own localization/*.json (gyro / giroscopio /
-// giroscópio, flick stick, hold / toggle, "Adapt to Zoom"). INI keys, INI values and button names (LT, Cross,
-// Triangle...) stay untranslated, as GyroLib keeps its button names. Only Latin-1 characters: the panel's default
-// vector font is the one GyroLib's translated panel uses, and its curly quotes would not render.
+// The Gyro4All settings window follows the language the player picked in GyroLib's panel (settings_ui.cpp reads it
+// once per frame). One row per text, with every language side by side; the static_assert below checks completeness.
+// Terms follow GyroLib's localization/*.json. INI keys and values, button names (LT, Cross, Triangle...) and
+// Gyro4All's tab names stay untranslated.
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -97,42 +94,48 @@ enum class Text : uint16_t {
     Count
 };
 
-inline constexpr int kLanguageCount = 6;
+inline constexpr int kLanguageCount = 7;
 // GyroLib's codes, in the column order of kRows.
-inline constexpr const char* kLanguageCodes[kLanguageCount] = {"en", "fr", "de", "es", "it", "pt"};
+inline constexpr const char* kLanguageCodes[kLanguageCount] = {"en", "fr", "de", "es", "it", "pt", "ru"};
 
 struct Row {
     Text id;
-    const char* text[kLanguageCount];  // en, fr, de, es, it, pt
+    const char* text[kLanguageCount];  // en, fr, de, es, it, pt, ru
 };
 
 // Help texts that document one INI key are shown as "<key>: <text>" (settings_ui.cpp): the key isn't part of them.
 inline constexpr Row kRows[] = {
     {Text::Title,
      {"Gyro4All settings", "Réglages de Gyro4All", "Gyro4All-Einstellungen", "Ajustes de Gyro4All",
-      "Impostazioni di Gyro4All", "Configurações do Gyro4All"}},
+      "Impostazioni di Gyro4All", "Configurações do Gyro4All",
+      "Настройки Gyro4All"}},
     {Text::ResetTo,
      {"Reset to default (%s)", "Rétablir la valeur par défaut (%s)", "Auf Standard zurücksetzen (%s)",
       "Restablecer el valor predeterminado (%s)", "Ripristina il valore predefinito (%s)",
-      "Redefinir para o padrão (%s)"}},
-    {Text::Empty, {"empty", "vide", "leer", "vacío", "vuoto", "vazio"}},
+      "Redefinir para o padrão (%s)",
+      "Сбросить до значения по умолчанию (%s)"}},
+    {Text::Empty, {"empty", "vide", "leer", "vacío", "vuoto", "vazio", "пусто"}},
     {Text::ActivationButton,
      {"(activation button)", "(bouton d'activation)", "(Aktivierungstaste)", "(botón de activación)",
-      "(pulsante di attivazione)", "(botão de ativação)"}},
+      "(pulsante di attivazione)", "(botão de ativação)",
+      "(кнопка активации)"}},
     {Text::NeedsButton,
      {"(needs a button)", "(nécessite un bouton)", "(braucht eine Taste)", "(necesita un botón)",
-      "(serve un pulsante)", "(precisa de um botão)"}},
-    {Text::Hold, {"Hold", "Maintenir", "Halten", "Mantener", "Tieni premuto", "Segurar"}},
-    {Text::Toggle, {"Toggle", "Basculer", "Umschalten", "Alternar", "Alterna", "Alternar"}},
+      "(serve un pulsante)", "(precisa de um botão)",
+      "(выберите кнопку)"}},
+    {Text::Hold, {"Hold", "Maintenir", "Halten", "Mantener", "Tieni premuto", "Segurar", "Удержание"}},
+    {Text::Toggle, {"Toggle", "Basculer", "Umschalten", "Alternar", "Alterna", "Alternar", "Переключение"}},
     {Text::RestartToApply,
      {"Restart the game to apply.", "Redémarrez le jeu pour l'appliquer.", "Zum Übernehmen das Spiel neu starten.",
-      "Reinicia el juego para aplicarlo.", "Riavvia il gioco per applicarlo.", "Reinicie o jogo para aplicar."}},
+      "Reinicia el juego para aplicarlo.", "Riavvia il gioco per applicarlo.", "Reinicie o jogo para aplicar.",
+      "Перезапустите игру, чтобы применить изменения."}},
 
     {Text::SecGyroOff,
      {"Gyro off while held", "Gyro coupé pendant l'appui", "Gyro aus, solange gehalten",
       "Giroscopio desactivado al mantener", "Giroscopio disattivato tenendo premuto",
-      "Giroscópio desligado ao segurar"}},
-    {Text::Buttons, {"Buttons", "Boutons", "Tasten", "Botones", "Pulsanti", "Botões"}},
+      "Giroscópio desligado ao segurar",
+      "Отключение гироскопа при удержании"}},
+    {Text::Buttons, {"Buttons", "Boutons", "Tasten", "Botones", "Pulsanti", "Botões", "Кнопки"}},
     {Text::GyroOffHelp,
      {"held over 200 ms, the gyro stops turning the camera until they are released\n"
       "(a weapon wheel the game opens on a held button). A short press (switching weapons) doesn't stop it.\n"
@@ -159,18 +162,25 @@ inline constexpr Row kRows[] = {
       "segurados por mais de 200 ms, o giroscópio para de girar a câmera até serem soltos\n"
       "(uma roda de armas que o jogo abre ao segurar um botão). Um toque curto (trocar de arma) não o interrompe.\n"
       "Nomes: LT RT LB RB LS RS A B X Y (ou L2 R2 L1 R1 L3 R3 Cross Circle Square Triangle), Back Start\n"
-      "Up Down Left Right Touchpad. Aplicado ao salvar."}},
+      "Up Down Left Right Touchpad. Aplicado ao salvar.",
+      "если удерживать кнопку дольше 200 мс, гироскоп перестаёт поворачивать камеру до её отпускания.\n"
+      "Это удобно для колеса оружия. При коротком нажатии (смена оружия) гироскоп продолжает работать.\n"
+      "Названия: LT RT LB RB LS RS A B X Y (или L2 R2 L1 R1 L3 R3 Cross Circle Square Triangle), Back Start\n"
+      "Up Down Left Right Touchpad. Применяется при сохранении."}},
     {Text::GyroOffHint,
      {"Comma-separated (e.g. Triangle)", "Séparés par des virgules (ex. Triangle)", "Kommagetrennt (z. B. Triangle)",
       "Separados por comas (p. ej., Triangle)", "Separati da virgole (es. Triangle)",
-      "Separados por vírgula (ex.: Triangle)"}},
+      "Separados por vírgula (ex.: Triangle)",
+      "Через запятую (например, Triangle)"}},
 
     {Text::SecControllerEmulation,
      {"Controller emulation", "Émulation de manette", "Controller-Emulation", "Emulación de mando",
-      "Emulazione del controller", "Emulação de controle"}},
+      "Emulazione del controller", "Emulação de controle",
+      "Эмуляция геймпада"}},
     {Text::XInputLabel,
      {"XInput controller emulation", "Émulation de manette XInput", "XInput-Controller-Emulation",
-      "Emulación de mando XInput", "Emulazione controller XInput", "Emulação de controle XInput"}},
+      "Emulación de mando XInput", "Emulazione controller XInput", "Emulação de controle XInput",
+      "Эмуляция геймпада XInput"}},
     {Text::XInputHelp,
      {"Show a non-Xbox pad to the game as an Xbox controller.\n"
       "Off / Auto (only when the game doesn't read the pad itself) / Always.\nRestart the game to apply.",
@@ -188,39 +198,48 @@ inline constexpr Row kRows[] = {
       "Riavvia il gioco per applicarlo.",
       "Mostra ao jogo um controle que não é Xbox como um controle Xbox.\n"
       "Desligado / Auto (só quando o jogo não lê o controle sozinho) / Sempre.\n"
-      "Reinicie o jogo para aplicar."}},
-    {Text::Off, {"Off", "Désactivé", "Aus", "Desactivado", "Disattivato", "Desligado"}},
-    {Text::Auto, {"Auto", "Auto", "Auto", "Auto", "Auto", "Auto"}},
-    {Text::Always, {"Always", "Toujours", "Immer", "Siempre", "Sempre", "Sempre"}},
+      "Reinicie o jogo para aplicar.",
+      "Сторонний геймпад определяется в игре как геймпад Xbox.\n"
+      "Выкл. / Авто (только если игра сама не считывает ввод с геймпада) / Всегда.\n"
+      "Перезапустите игру, чтобы применить изменения."}},
+    {Text::Off, {"Off", "Désactivé", "Aus", "Desactivado", "Disattivato", "Desligado", "Выкл."}},
+    {Text::Auto, {"Auto", "Auto", "Auto", "Auto", "Auto", "Auto", "Авто"}},
+    {Text::Always, {"Always", "Toujours", "Immer", "Siempre", "Sempre", "Sempre", "Всегда"}},
     {Text::NintendoLabels,
      {"Swap A/B and X/Y (Nintendo layout)", "Inverser A/B et X/Y (disposition Nintendo)",
       "A/B und X/Y tauschen (Nintendo-Layout)", "Intercambiar A/B y X/Y (distribución Nintendo)",
-      "Scambia A/B e X/Y (layout Nintendo)", "Trocar A/B e X/Y (layout Nintendo)"}},
+      "Scambia A/B e X/Y (layout Nintendo)", "Trocar A/B e X/Y (layout Nintendo)",
+      "Поменять A/B и X/Y местами (раскладка Nintendo)"}},
     {Text::NintendoHelp,
      {"face buttons by label, not position (Nintendo A = Xbox A).",
       "boutons de façade selon leur nom, pas leur position (A Nintendo = A Xbox).",
       "Aktionstasten nach Beschriftung, nicht nach Position (Nintendo A = Xbox A).",
       "botones frontales por su letra, no por su posición (A de Nintendo = A de Xbox).",
       "pulsanti frontali per etichetta, non per posizione (A Nintendo = A Xbox).",
-      "botões frontais pela letra, não pela posição (A da Nintendo = A do Xbox)."}},
+      "botões frontais pela letra, não pela posição (A da Nintendo = A do Xbox).",
+      "сопоставляет лицевые кнопки по буквам (Nintendo A = Xbox A)."}},
     {Text::TouchpadBack,
      {"Touchpad click also presses View (Back)", "Le clic du pavé tactile appuie aussi sur View (Back)",
       "Touchpad-Klick drückt auch View (Back)", "El clic del panel táctil también pulsa View (Back)",
-      "Il clic del touchpad preme anche View (Back)", "O clique do touchpad também aperta View (Back)"}},
+      "Il clic del touchpad preme anche View (Back)", "O clique do touchpad também aperta View (Back)",
+      "Нажатие на тачпад дублирует кнопку View (Back)"}},
     {Text::TouchpadBackHelp,
      {"the DualSense touchpad click acts as the Create/View button.",
       "le clic du pavé tactile de la DualSense agit comme le bouton Create/View.",
       "der Touchpad-Klick des DualSense wirkt als Create/View-Taste.",
       "el clic del panel táctil del DualSense actúa como el botón Create/View.",
       "il clic del touchpad del DualSense funziona come il pulsante Create/View.",
-      "o clique do touchpad do DualSense funciona como o botão Create/View."}},
+      "o clique do touchpad do DualSense funciona como o botão Create/View.",
+      "нажатие на тачпад DualSense действует как кнопка Create/View."}},
 
-    {Text::SecFlickStick, {"Flick stick", "Flick stick", "Flick Stick", "Flick stick", "Flick stick", "Flick stick"}},
+    {Text::SecFlickStick, {"Flick stick", "Flick stick", "Flick Stick", "Flick stick", "Flick stick", "Flick stick",
+      "Флик-стик"}},
     {Text::NativeFlick,
      {"Flick stick with the game's own PlayStation support", "Flick stick avec la prise en charge PlayStation du jeu",
       "Flick Stick mit der eigenen PlayStation-Unterstützung des Spiels",
       "Flick stick con el soporte de PlayStation propio del juego", "Flick stick con il supporto PlayStation del gioco",
-      "Flick stick com o suporte a PlayStation do próprio jogo"}},
+      "Flick stick com o suporte a PlayStation do próprio jogo",
+      "Флик-стик со встроенной поддержкой PlayStation в игре"}},
     {Text::NativeFlickHelp,
      {"flick stick (F10 panel) also in games with their own DualSense/DualShock\n"
       "support, keeping PlayStation prompts. Applies on save.",
@@ -233,17 +252,21 @@ inline constexpr Row kRows[] = {
       "flick stick (pannello F10) anche nei giochi con supporto DualSense/DualShock proprio,\n"
       "mantenendo le icone PlayStation. Si applica al salvataggio.",
       "flick stick (painel F10) também em jogos com suporte próprio a DualSense/DualShock,\n"
-      "mantendo os ícones de PlayStation. Aplicado ao salvar."}},
+      "mantendo os ícones de PlayStation. Aplicado ao salvar.",
+      "флик-стик из панели F10 работает и в играх со встроенной поддержкой DualSense/DualShock.\n"
+      "Подсказки для кнопок PlayStation сохраняются. Применяется при сохранении."}},
 
     {Text::SecStickCamera,
      {"Stick camera", "Caméra au stick", "Stick-Kamera", "Cámara con stick", "Visuale con lo stick",
-      "Câmera pelo stick"}},
+      "Câmera pelo stick",
+      "Управление камерой стиком"}},
     {Text::StickCamera,
      {"Stick camera (right stick turns the camera itself)", "Caméra au stick (le stick droit tourne lui-même la caméra)",
       "Stick-Kamera (der rechte Stick dreht die Kamera selbst)",
       "Cámara con stick (el stick derecho gira la cámara directamente)",
       "Visuale con lo stick (lo stick destro gira direttamente la visuale)",
-      "Câmera pelo stick (o stick direito gira a câmera diretamente)"}},
+      "Câmera pelo stick (o stick direito gira a câmera diretamente)",
+      "Прямое управление камерой правым стиком"}},
     {Text::StickCameraHelp,
      {"for games whose right-stick turn is too slow even at full deflection.\n"
       "Turning it on or off needs a restart; the values below apply on save.",
@@ -256,32 +279,41 @@ inline constexpr Row kRows[] = {
       "per i giochi in cui lo stick destro gira troppo lentamente anche a fondo corsa.\n"
       "Attivarlo o disattivarlo richiede un riavvio; i valori qui sotto si applicano al salvataggio.",
       "para jogos em que o stick direito gira devagar demais mesmo no máximo.\n"
-      "Ligar ou desligar exige reiniciar; os valores abaixo são aplicados ao salvar."}},
+      "Ligar ou desligar exige reiniciar; os valores abaixo são aplicados ao salvar.",
+      "для игр, где камера поворачивается слишком медленно даже при полном отклонении стика.\n"
+      "Для включения и отключения перезапустите игру. Значения ниже применяются при сохранении."}},
     {Text::SpeedYaw,
      {"Speed (yaw, deg/s)", "Vitesse (horizontale, °/s)", "Geschwindigkeit (horizontal, °/s)",
-      "Velocidad (horizontal, °/s)", "Velocità (orizzontale, °/s)", "Velocidade (horizontal, °/s)"}},
+      "Velocidad (horizontal, °/s)", "Velocità (orizzontale, °/s)", "Velocidade (horizontal, °/s)",
+      "Скорость по горизонтали (град/с)"}},
     {Text::SpeedPitch,
      {"Speed (pitch, deg/s)", "Vitesse (verticale, °/s)", "Geschwindigkeit (vertikal, °/s)",
-      "Velocidad (vertical, °/s)", "Velocità (verticale, °/s)", "Velocidade (vertical, °/s)"}},
+      "Velocidad (vertical, °/s)", "Velocità (verticale, °/s)", "Velocidade (vertical, °/s)",
+      "Скорость по вертикали (град/с)"}},
     {Text::Deadzone,
-     {"Deadzone (%)", "Zone morte (%)", "Totzone (%)", "Zona muerta (%)", "Zona morta (%)", "Zona morta (%)"}},
+     {"Deadzone (%)", "Zone morte (%)", "Totzone (%)", "Zona muerta (%)", "Zona morta (%)", "Zona morta (%)",
+      "Мёртвая зона (%)"}},
     {Text::ResponseCurve,
      {"Response curve", "Courbe de réponse", "Reaktionskurve", "Curva de respuesta", "Curva di risposta",
-      "Curva de resposta"}},
-    {Text::Edge, {"Edge (%)", "Bord (%)", "Rand (%)", "Borde (%)", "Bordo (%)", "Borda (%)"}},
+      "Curva de resposta",
+      "Кривая отклика"}},
+    {Text::Edge, {"Edge (%)", "Bord (%)", "Rand (%)", "Borde (%)", "Bordo (%)", "Borda (%)", "Порог ускорения (%)"}},
     {Text::EdgeSpeed,
      {"Edge speed (deg/s)", "Vitesse au bord (°/s)", "Randgeschwindigkeit (°/s)", "Velocidad en el borde (°/s)",
-      "Velocità al bordo (°/s)", "Velocidade na borda (°/s)"}},
+      "Velocità al bordo (°/s)", "Velocidade na borda (°/s)",
+      "Скорость после ускорения (град/с)"}},
     {Text::EdgeRamp,
      {"Edge ramp (ms)", "Montée au bord (ms)", "Rand-Anstieg (ms)", "Rampa en el borde (ms)", "Rampa al bordo (ms)",
-      "Rampa na borda (ms)"}},
-    {Text::InvertY, {"Invert Y", "Inverser Y", "Y invertieren", "Invertir Y", "Inverti Y", "Inverter Y"}},
+      "Rampa na borda (ms)",
+      "Время разгона (мс)"}},
+    {Text::InvertY, {"Invert Y", "Inverser Y", "Y invertieren", "Invertir Y", "Inverti Y", "Inverter Y", "Инверсия оси Y"}},
     {Text::PassHint,
      {"Pass buttons, comma-separated (e.g. RB,LB)", "Boutons qui rendent le stick, séparés par des virgules (ex. RB,LB)",
       "Tasten, die den Stick freigeben, kommagetrennt (z. B. RB,LB)",
       "Botones que devuelven el stick, separados por comas (p. ej., RB,LB)",
       "Pulsanti che restituiscono lo stick, separati da virgole (es. RB,LB)",
-      "Botões que devolvem o stick, separados por vírgula (ex.: RB,LB)"}},
+      "Botões que devolvem o stick, separados por vírgula (ex.: RB,LB)",
+      "Кнопки через запятую (например, RB,LB)"}},
     {Text::PassHelp,
      {"held +200 ms, they give the right stick back to the game\n(weapon wheels). Applies on save.",
       "maintenus plus de 200 ms, ils rendent le stick droit au jeu\n(roues d'armes). Appliqué à l'enregistrement.",
@@ -290,11 +322,14 @@ inline constexpr Row kRows[] = {
       "mantenidos más de 200 ms, devuelven el stick derecho al juego\n(ruedas de armas). Se aplica al guardar.",
       "tenuti premuti oltre 200 ms, restituiscono lo stick destro al gioco\n(ruote delle armi). Si applica al "
       "salvataggio.",
-      "segurados por mais de 200 ms, devolvem o stick direito ao jogo\n(rodas de armas). Aplicado ao salvar."}},
+      "segurados por mais de 200 ms, devolvem o stick direito ao jogo\n(rodas de armas). Aplicado ao salvar.",
+      "если удерживать одну из этих кнопок дольше 200 мс, игра снова получает ввод правого стика.\n"
+      "Подходит, например, для колеса оружия. Применяется при сохранении."}},
 
     {Text::SecStickFallback,
      {"Stick fallback", "Repli sur le stick", "Stick-Ersatz", "Respaldo por stick", "Ripiego sullo stick",
-      "Alternativa pelo stick"}},
+      "Alternativa pelo stick",
+      "Гироскоп как правый стик"}},
     {Text::StickFallbackHelp,
      {"when the game undoes Gyro4All's camera writes (or its camera wasn't found),\n"
       "the gyro goes to the game as right-stick input. Off: the gyro may not turn the camera\n"
@@ -316,21 +351,28 @@ inline constexpr Row kRows[] = {
       "in quei giochi. Riavvia il gioco per applicarlo.",
       "quando o jogo desfaz as escritas de câmera do Gyro4All (ou a câmera dele não foi encontrada),\n"
       "o giroscópio vai para o jogo como entrada do stick direito. Desligado: o giroscópio pode não girar a câmera\n"
-      "nesses jogos. Reinicie o jogo para aplicar."}},
+      "nesses jogos. Reinicie o jogo para aplicar.",
+      "если игра сбрасывает повороты камеры, заданные Gyro4All, или камеру не удалось найти,\n"
+      "движение гироскопа передаётся игре как движение правого стика.\n"
+      "При отключении гироскоп может перестать поворачивать камеру в таких играх.\n"
+      "Перезапустите игру, чтобы применить изменения."}},
 
     {Text::SecZoom,
      {"Zoom compensation", "Compensation du zoom", "Zoom-Ausgleich", "Compensación del zoom",
-      "Compensazione dello zoom", "Compensação de zoom"}},
+      "Compensazione dello zoom", "Compensação de zoom",
+      "Компенсация зума"}},
     {Text::ZoomAdaptNote,
      {"Switch \"Adapt to Zoom\" on in the F10 panel's main tab (the ADS tabs inherit it).",
       "Activez « Adapter au zoom » dans l'onglet principal du panneau F10 (les onglets ADS en héritent).",
       "\"An Zoom anpassen\" im Haupttab des F10-Panels einschalten (die ADS-Tabs übernehmen es).",
       "Activa \"Adaptar al zoom\" en la pestaña principal del panel F10 (las pestañas ADS lo heredan).",
       "Attiva \"Adatta allo zoom\" nella scheda principale del pannello F10 (le schede ADS lo ereditano).",
-      "Ative \"Adaptar ao zoom\" na aba principal do painel F10 (as abas ADS herdam a opção)."}},
+      "Ative \"Adaptar ao zoom\" na aba principal do painel F10 (as abas ADS herdam a opção).",
+      "Включите опцию «Компенсация зума» на главной вкладке F10. Вкладки ADS унаследуют настройку."}},
     {Text::UnzoomedFov,
      {"Unzoomed FOV (horizontal degrees)", "FOV sans zoom (degrés horizontaux)", "FOV ohne Zoom (horizontale Grad)",
-      "FOV sin zoom (grados horizontales)", "FOV senza zoom (gradi orizzontali)", "FOV sem zoom (graus horizontais)"}},
+      "FOV sin zoom (grados horizontales)", "FOV senza zoom (gradi orizzontali)", "FOV sem zoom (graus horizontais)",
+      "Угол обзора без зума (градусы по горизонтали)"}},
     {Text::UnzoomedFovHelp,
      {"the game's field of view when not aiming, in horizontal degrees (as most games'\n"
       "FOV setting). 0 = the game's own value where Gyro4All reads it; manual zoom then counts from 90.\n"
@@ -353,10 +395,14 @@ inline constexpr Row kRows[] = {
       "o campo de visão do jogo sem mirar, em graus horizontais (como a opção de FOV\n"
       "da maioria dos jogos). 0 = o valor do próprio jogo onde o Gyro4All o lê; o zoom manual então conta a partir "
       "de 90.\n"
-      "Aplicado ao salvar."}},
-    {Text::ZeroAuto, {"0 = auto", "0 = auto", "0 = automatisch", "0 = auto", "0 = auto", "0 = auto"}},
+      "Aplicado ao salvar.",
+      "угол обзора без прицеливания в градусах по горизонтали, как в настройках большинства игр.\n"
+      "0 = значение игры, если Gyro4All его видит. Для ручных уровней зума при 0 используется 90 градусов.\n"
+      "Применяется при сохранении."}},
+    {Text::ZeroAuto, {"0 = auto", "0 = auto", "0 = automatisch", "0 = auto", "0 = auto", "0 = auto", "0 = авто"}},
     {Text::Strength,
-     {"Strength (%)", "Intensité (%)", "Stärke (%)", "Intensidad (%)", "Intensità (%)", "Intensidade (%)"}},
+     {"Strength (%)", "Intensité (%)", "Stärke (%)", "Intensidad (%)", "Intensità (%)", "Intensidade (%)",
+      "Степень компенсации (%)"}},
     {Text::StrengthHelp,
      {"100 = a zoom moves the view on screen as fast as unzoomed play; lower keeps\n"
       "zoomed views faster (75: a 4x scope turns 1.4x faster than at 100); 0 = no effect.\n"
@@ -375,16 +421,23 @@ inline constexpr Row kRows[] = {
       "Si applica al salvataggio.",
       "100 = com zoom a visão se move na tela tão rápido quanto sem zoom; menos mantém\n"
       "as visões com zoom mais rápidas (75: uma mira 4x gira 1,4x mais rápido do que em 100); 0 = sem efeito.\n"
-      "Aplicado ao salvar."}},
+      "Aplicado ao salvar.",
+      "100 = изображение при зуме движется по экрану с той же скоростью, что и без зума.\n"
+      "При меньшем значении изображение с зумом движется по экрану быстрее\n"
+      "(при 75 прицел 4x поворачивается в 1,4 раза быстрее, чем при 100). 0 = без компенсации.\n"
+      "Применяется при сохранении."}},
     {Text::FovSource,
-     {"FOV source", "Source du FOV", "FOV-Quelle", "Origen del FOV", "Origine del FOV", "Origem do FOV"}},
+     {"FOV source", "Source du FOV", "FOV-Quelle", "Origen del FOV", "Origine del FOV", "Origem do FOV",
+      "Источник угла обзора"}},
     {Text::SourceAuto,
      {"Auto (the game's FOV where Gyro4All reads it)", "Auto (le FOV du jeu là où Gyro4All le lit)",
       "Auto (das FOV des Spiels, wo Gyro4All es liest)", "Auto (el FOV del juego donde Gyro4All lo lee)",
-      "Auto (il FOV del gioco dove Gyro4All lo legge)", "Auto (o FOV do jogo onde o Gyro4All o lê)"}},
+      "Auto (il FOV del gioco dove Gyro4All lo legge)", "Auto (o FOV do jogo onde o Gyro4All o lê)",
+      "Авто (угол обзора игры, если доступен)"}},
     {Text::SourceManual,
      {"Manual (the levels below)", "Manuel (les niveaux ci-dessous)", "Manuell (die Stufen unten)",
-      "Manual (los niveles de abajo)", "Manuale (i livelli qui sotto)", "Manual (os níveis abaixo)"}},
+      "Manual (los niveles de abajo)", "Manuale (i livelli qui sotto)", "Manual (os níveis abaixo)",
+      "Вручную (уровни ниже)"}},
     {Text::SourceHelp,
      {"Auto uses the game's own field of view where the engine reports it, and the\n"
       "manual levels elsewhere. Manual: always the levels (a game whose reported FOV doesn't\n"
@@ -403,9 +456,13 @@ inline constexpr Row kRows[] = {
       "i suoi mirini). Si applica al salvataggio.",
       "Auto usa o campo de visão do próprio jogo onde o motor o informa, e os\n"
       "níveis manuais nos demais. Manual: sempre os níveis (um jogo cujo FOV informado não acompanha\n"
-      "suas miras). Aplicado ao salvar."}},
+      "suas miras). Aplicado ao salvar.",
+      "в режиме «Авто» используется угол обзора игры, если движок его сообщает, иначе уровни ниже.\n"
+      "В режиме «Вручную» всегда используются уровни ниже. Это полезно, если FOV игры не меняется вместе с зумом.\n"
+      "Применяется при сохранении."}},
     {Text::AimButton,
-     {"Aim button", "Bouton de visée", "Ziel-Taste", "Botón de apuntar", "Pulsante di mira", "Botão de mirar"}},
+     {"Aim button", "Bouton de visée", "Ziel-Taste", "Botón de apuntar", "Pulsante di mira", "Botão de mirar",
+      "Кнопка прицеливания"}},
     {Text::AimHelp,
      {"manual zoom, for games whose field of view Gyro4All can't read.\n"
       "Held (or toggled) it selects the first zoom level below. Applies on save.",
@@ -418,10 +475,14 @@ inline constexpr Row kRows[] = {
       "zoom manuale, per i giochi di cui Gyro4All non può leggere il campo visivo.\n"
       "Tenuto premuto (o alternato) seleziona il primo livello di zoom qui sotto. Si applica al salvataggio.",
       "zoom manual, para jogos cujo campo de visão o Gyro4All não consegue ler.\n"
-      "Segurado (ou alternado), seleciona o primeiro nível de zoom abaixo. Aplicado ao salvar."}},
+      "Segurado (ou alternado), seleciona o primeiro nível de zoom abaixo. Aplicado ao salvar.",
+      "ручной зум для игр, в которых Gyro4All не может прочитать угол обзора.\n"
+      "Удержание кнопки или включение прицеливания в режиме переключения выбирает первый уровень зума.\n"
+      "Применяется при сохранении."}},
     {Text::NextZoom,
      {"Next zoom level", "Niveau de zoom suivant", "Nächste Zoomstufe", "Siguiente nivel de zoom",
-      "Livello di zoom successivo", "Próximo nível de zoom"}},
+      "Livello di zoom successivo", "Próximo nível de zoom",
+      "Следующий уровень зума"}},
     {Text::NextZoomHelp,
      {"while aiming, each press goes to the next zoom level, back to the first after the\n"
       "last. Gyro4All can't see the weapon: one with fewer levels than the list gets out of step until\n"
@@ -440,13 +501,18 @@ inline constexpr Row kRows[] = {
       "non si rilascia il pulsante di mira o si preme un pulsante di ripristino. Si applica al salvataggio.",
       "ao mirar, cada toque vai para o próximo nível de zoom e volta ao primeiro depois do\n"
       "último. O Gyro4All não vê a arma: uma com menos níveis que a lista fica fora de sincronia até\n"
-      "soltar o botão de mirar ou apertar um botão de redefinição. Aplicado ao salvar."}},
+      "soltar o botão de mirar ou apertar um botão de redefinição. Aplicado ao salvar.",
+      "при прицеливании каждое нажатие выбирает следующий уровень зума, а после последнего снова первый.\n"
+      "Если у оружия меньше уровней, чем в списке, зум игры и Gyro4All могут разойтись.\n"
+      "Отпустите кнопку прицеливания или нажмите кнопку сброса, чтобы восстановить соответствие.\n"
+      "Применяется при сохранении."}},
     {Text::ZoomLevels,
      {"Zoom levels (horizontal degrees, comma-separated)",
       "Niveaux de zoom (degrés horizontaux, séparés par des virgules)", "Zoomstufen (horizontale Grad, kommagetrennt)",
       "Niveles de zoom (grados horizontales, separados por comas)",
       "Livelli di zoom (gradi orizzontali, separati da virgole)",
-      "Níveis de zoom (graus horizontais, separados por vírgula)"}},
+      "Níveis de zoom (graus horizontais, separados por vírgula)",
+      "Уровни зума (градусы по горизонтали, через запятую)"}},
     {Text::ZoomLevelsHelp,
      {"the field of view of each zoom level, the aim first (e.g. 55,30,15).\n"
       "Compared with the unzoomed FOV above. Applies on save.",
@@ -459,12 +525,16 @@ inline constexpr Row kRows[] = {
       "il campo visivo di ogni livello di zoom, prima quello di mira (es. 55,30,15).\n"
       "Confrontato con il FOV senza zoom qui sopra. Si applica al salvataggio.",
       "o campo de visão de cada nível de zoom, o de mirar primeiro (ex.: 55,30,15).\n"
-      "Comparado com o FOV sem zoom acima. Aplicado ao salvar."}},
+      "Comparado com o FOV sem zoom acima. Aplicado ao salvar.",
+      "углы обзора для каждого уровня зума, начиная с первого уровня прицеливания (например, 55,30,15).\n"
+      "Сравниваются с углом обзора без зума, указанным выше. Применяется при сохранении."}},
     {Text::EgLevels,
-     {"e.g. 55,30,15", "ex. 55,30,15", "z. B. 55,30,15", "p. ej., 55,30,15", "es. 55,30,15", "ex.: 55,30,15"}},
+     {"e.g. 55,30,15", "ex. 55,30,15", "z. B. 55,30,15", "p. ej., 55,30,15", "es. 55,30,15", "ex.: 55,30,15",
+      "Например, 55,30,15"}},
     {Text::RememberLevel,
      {"Remember the last zoom level", "Mémoriser le dernier niveau de zoom", "Letzte Zoomstufe merken",
-      "Recordar el último nivel de zoom", "Ricorda l'ultimo livello di zoom", "Lembrar o último nível de zoom"}},
+      "Recordar el último nivel de zoom", "Ricorda l'ultimo livello di zoom", "Lembrar o último nível de zoom",
+      "Запоминать последний уровень зума"}},
     {Text::RememberHelp,
      {"the next aim starts at the level used last (games that keep each\n"
       "weapon's zoom) instead of the first. Applies on save.",
@@ -477,11 +547,14 @@ inline constexpr Row kRows[] = {
       "la mira successiva parte dall'ultimo livello usato (giochi che mantengono lo zoom\n"
       "di ogni arma) invece che dal primo. Si applica al salvataggio.",
       "a próxima mira começa no último nível usado (jogos que guardam o zoom\n"
-      "de cada arma) em vez do primeiro. Aplicado ao salvar."}},
+      "de cada arma) em vez do primeiro. Aplicado ao salvar.",
+      "при следующем прицеливании используется последний уровень зума. Подходит для игр,\n"
+      "которые запоминают зум каждого оружия. Применяется при сохранении."}},
     {Text::ResetButtons,
      {"Reset buttons (usually the weapon switch)", "Boutons de réinitialisation (souvent le changement d'arme)",
       "Zurücksetzen-Tasten (meist der Waffenwechsel)", "Botones de reinicio (normalmente el cambio de arma)",
-      "Pulsanti di ripristino (di solito il cambio arma)", "Botões de redefinição (geralmente a troca de arma)"}},
+      "Pulsanti di ripristino (di solito il cambio arma)", "Botões de redefinição (geralmente a troca de arma)",
+      "Кнопки сброса зума (обычно смена оружия)"}},
     {Text::ResetButtonsHelp,
      {"pressing one brings the zoom back to the first level (comma-separated, e.g. Y\n"
       "or Y,Left,Right). Applies on save.",
@@ -494,10 +567,13 @@ inline constexpr Row kRows[] = {
       "premerne uno riporta lo zoom al primo livello (separati da virgole, es. Y\n"
       "o Y,Left,Right). Si applica al salvataggio.",
       "apertar um deles volta o zoom ao primeiro nível (separados por vírgula, ex.: Y\n"
-      "ou Y,Left,Right). Aplicado ao salvar."}},
-    {Text::EgY, {"e.g. Y", "ex. Y", "z. B. Y", "p. ej., Y", "es. Y", "ex.: Y"}},
+      "ou Y,Left,Right). Aplicado ao salvar.",
+      "любая из этих кнопок возвращает зум к первому уровню. Перечисляйте через запятую\n"
+      "(например, Y или Y,Left,Right). Применяется при сохранении."}},
+    {Text::EgY, {"e.g. Y", "ex. Y", "z. B. Y", "p. ej., Y", "es. Y", "ex.: Y", "Например, Y"}},
     {Text::Ramp,
-     {"Ramp (ms)", "Transition (ms)", "Übergang (ms)", "Transición (ms)", "Transizione (ms)", "Transição (ms)"}},
+     {"Ramp (ms)", "Transition (ms)", "Übergang (ms)", "Transición (ms)", "Transizione (ms)", "Transição (ms)",
+      "Время перехода (мс)"}},
     {Text::RampHelp,
      {"the gyro eases to each level's speed over this time, like the game's zoom\n"
       "animation. Applies on save.",
@@ -510,7 +586,9 @@ inline constexpr Row kRows[] = {
       "il giroscopio passa gradualmente alla velocità di ogni livello in questo tempo, come l'animazione\n"
       "di zoom del gioco. Si applica al salvataggio.",
       "o giroscópio passa suavemente à velocidade de cada nível nesse tempo, como a animação\n"
-      "de zoom do jogo. Aplicado ao salvar."}},
+      "de zoom do jogo. Aplicado ao salvar.",
+      "за это время скорость гироскопа плавно меняется до значения нового уровня зума,\n"
+      "следуя анимации приближения в игре. Применяется при сохранении."}},
 
     {Text::SecProfiles,
      {"Sensitivity profiles (optional: other gyro settings while aiming)",
@@ -518,13 +596,16 @@ inline constexpr Row kRows[] = {
       "Empfindlichkeitsprofile (optional: andere Gyro-Einstellungen beim Zielen)",
       "Perfiles de sensibilidad (opcional: otros ajustes del giroscopio al apuntar)",
       "Profili di sensibilità (facoltativo: altre impostazioni del giroscopio mirando)",
-      "Perfis de sensibilidade (opcional: outras configurações do giroscópio ao mirar)"}},
+      "Perfis de sensibilidade (opcional: outras configurações do giroscópio ao mirar)",
+      "Профили чувствительности (для прицеливания)"}},
     {Text::ProfileAds,
      {"ADS (aiming down sights)", "ADS (visée à la mire)", "ADS (Zielen über Kimme und Korn)",
-      "ADS (apuntar con la mira)", "ADS (mira di precisione)", "ADS (mirar pela mira)"}},
+      "ADS (apuntar con la mira)", "ADS (mira di precisione)", "ADS (mirar pela mira)",
+      "ADS (вид через прицел)"}},
     {Text::ProfileAltAds,
      {"ALT_ADS (second aim)", "ALT_ADS (seconde visée)", "ALT_ADS (zweites Zielen)", "ALT_ADS (segundo apuntado)",
-      "ALT_ADS (seconda mira)", "ALT_ADS (segunda mira)"}},
+      "ALT_ADS (seconda mira)", "ALT_ADS (segunda mira)",
+      "ALT_ADS (второй режим прицеливания)"}},
     {Text::ProfileHelp,
      {"Extra sensitivity tab in the F10 panel (starts with the Exploration/ADS settings).\n"
       "A profile needs both its button and its mode. Restart the game to apply.",
@@ -537,42 +618,50 @@ inline constexpr Row kRows[] = {
       "Scheda di sensibilità aggiuntiva nel pannello F10 (parte dalle impostazioni Exploration/ADS).\n"
       "Un profilo richiede sia il pulsante sia la modalità. Riavvia il gioco per applicarlo.",
       "Aba de sensibilidade extra no painel F10 (começa com as configurações de Exploration/ADS).\n"
-      "Um perfil precisa do botão e do modo. Reinicie o jogo para aplicar."}},
+      "Um perfil precisa do botão e do modo. Reinicie o jogo para aplicar.",
+      "Дополнительная вкладка чувствительности в панели F10. По умолчанию берёт настройки из Exploration/ADS.\n"
+      "Выберите кнопку и режим активации. Перезапустите игру, чтобы применить изменения."}},
     // The profile's own tab in GyroLib's panel (host.cpp, localize_sensitivity_profiles); %s = its label or its button.
     {Text::ProfileTabLabelDisabled,
      {"%s - disabled", "%s - désactivé", "%s - deaktiviert", "%s - desactivado", "%s - disattivato",
-      "%s - desativado"}},
+      "%s - desativado",
+      "%s - отключён"}},
     {Text::ProfileTabDisabled,
      {"Disabled. To use it configure 'Sensitivity profiles' in Gyro4All settings.",
       "Désactivé. Pour l'utiliser, configurez 'Profils de sensibilité' dans les Réglages de Gyro4All.",
       "Deaktiviert. Zum Verwenden 'Empfindlichkeitsprofile' in den Gyro4All-Einstellungen konfigurieren.",
       "Desactivado. Para usarlo, configura 'Perfiles de sensibilidad' en Ajustes de Gyro4All.",
       "Disattivato. Per usarlo, configura 'Profili di sensibilità' nelle Impostazioni di Gyro4All.",
-      "Desativado. Para usá-lo, configure 'Perfis de sensibilidade' nas Configurações do Gyro4All."}},
+      "Desativado. Para usá-lo, configure 'Perfis de sensibilidade' nas Configurações do Gyro4All.",
+      "Профиль отключён. Настройте его в разделе «Профили чувствительности» в Gyro4All."}},
     {Text::ProfileTabToggle,
      {"Pressing %s turns these settings on, pressing it again turns them off.",
       "Appuyer sur %s active ces réglages, appuyer à nouveau les désactive.",
       "%s drücken schaltet diese Einstellungen ein, erneutes Drücken schaltet sie aus.",
       "Pulsar %s activa estos ajustes; pulsarlo de nuevo los desactiva.",
       "Premere %s attiva queste impostazioni, premerlo di nuovo le disattiva.",
-      "Pressionar %s ativa estas configurações; pressioná-lo de novo as desativa."}},
+      "Pressionar %s ativa estas configurações; pressioná-lo de novo as desativa.",
+      "Нажмите %s, чтобы применить эти настройки. Повторное нажатие отключит их."}},
     {Text::ProfileTabHold,
      {"These settings are used while %s is held.", "Ces réglages sont utilisés tant que %s est maintenu.",
       "Diese Einstellungen gelten, solange %s gehalten wird.",
       "Estos ajustes se usan mientras se mantiene pulsado %s.",
       "Queste impostazioni sono usate mentre %s è tenuto premuto.",
-      "Estas configurações são usadas enquanto %s estiver pressionado."}},
+      "Estas configurações são usadas enquanto %s estiver pressionado.",
+      "Эти настройки действуют, пока вы удерживаете %s."}},
 
     {Text::SecPacing,
      {"Sensor pacing", "Cadencement du capteur", "Sensor-Taktung", "Ritmo del sensor", "Cadenza del sensore",
-      "Ritmo do sensor"}},
+      "Ritmo do sensor",
+      "Синхронизация датчика с кадрами"}},
     {Text::Pacing,
      {"Play each frame's own sensor time (sensor pacing)",
       "Rejouer le temps capteur propre à chaque image (cadencement du capteur)",
       "Die eigene Sensorzeit jedes Frames abspielen (Sensor-Taktung)",
       "Reproducir el tiempo de sensor de cada fotograma (ritmo del sensor)",
       "Riproduci il tempo del sensore di ogni fotogramma (cadenza del sensore)",
-      "Reproduzir o tempo de sensor de cada quadro (ritmo do sensor)"}},
+      "Reproduzir o tempo de sensor de cada quadro (ritmo do sensor)",
+      "Учитывать движение за время кадра"}},
     {Text::PacingHelp,
      {"turn by the motion over each frame's own length instead of the reports\n"
       "that happened to arrive in it (an even turn at a steady hand). Applies on save.",
@@ -585,10 +674,13 @@ inline constexpr Row kRows[] = {
       "gira secondo il movimento lungo la durata di ogni fotogramma invece dei rapporti\n"
       "arrivati durante esso (una rotazione regolare con una mano ferma). Si applica al salvataggio.",
       "gira conforme o movimento ao longo da duração de cada quadro em vez dos relatórios\n"
-      "que chegaram nele (um giro uniforme com a mão firme). Aplicado ao salvar."}},
+      "que chegaram nele (um giro uniforme com a mão firme). Aplicado ao salvar.",
+      "поворот рассчитывается по движению за время кадра независимо от того, когда пришли данные датчика.\n"
+      "При равномерном движении руки камера поворачивается плавно. Применяется при сохранении."}},
     {Text::PacingDelay,
      {"Pacing delay (us, -1 = auto)", "Délai de cadencement (µs, -1 = auto)", "Taktungsverzögerung (µs, -1 = auto)",
-      "Retardo del ritmo (µs, -1 = auto)", "Ritardo della cadenza (µs, -1 = auto)", "Atraso do ritmo (µs, -1 = auto)"}},
+      "Retardo del ritmo (µs, -1 = auto)", "Ritardo della cadenza (µs, -1 = auto)", "Atraso do ritmo (µs, -1 = auto)",
+      "Задержка синхронизации (мкс, -1 = авто)"}},
     {Text::PacingDelayHelp,
      {"how far behind the frame the motion is played.\n-1 = automatic, 0 = none. Applies on save.",
       "de combien le mouvement est joué en retard sur l'image.\n-1 = automatique, 0 = aucun. Appliqué à "
@@ -599,16 +691,20 @@ inline constexpr Row kRows[] = {
       "guardar.",
       "quanto in ritardo rispetto al fotogramma viene riprodotto il movimento.\n-1 = automatico, 0 = nessuno. Si "
       "applica al salvataggio.",
-      "quanto atrás do quadro o movimento é reproduzido.\n-1 = automático, 0 = nenhum. Aplicado ao salvar."}},
+      "quanto atrás do quadro o movimento é reproduzido.\n-1 = automático, 0 = nenhum. Aplicado ao salvar.",
+      "на сколько задерживается применение движения относительно кадра.\n"
+      "-1 = автоматически, 0 = без задержки. Применяется при сохранении."}},
 
-    {Text::SecNotices, {"Notices", "Notifications", "Hinweise", "Avisos", "Avvisi", "Avisos"}},
+    {Text::SecNotices, {"Notices", "Notifications", "Hinweise", "Avisos", "Avvisi", "Avisos", "Уведомления"}},
     {Text::OnScreenNotices,
      {"On-screen notices", "Notifications à l'écran", "Hinweise auf dem Bildschirm", "Avisos en pantalla",
-      "Avvisi a schermo", "Avisos na tela"}},
+      "Avvisi a schermo", "Avisos na tela",
+      "Уведомления на экране"}},
     {Text::NoticesHelp,
      {"Gyro4All's notices go to the log only.", "les notifications de Gyro4All vont seulement dans le journal.",
       "Hinweise von Gyro4All nur im Log.", "los avisos de Gyro4All solo van al registro.",
-      "gli avvisi di Gyro4All vanno solo nel log.", "os avisos do Gyro4All vão só para o log."}},
+      "gli avvisi di Gyro4All vanno solo nel log.", "os avisos do Gyro4All vão só para o log.",
+      "уведомления Gyro4All будут записываться только в журнал."}},
 };
 
 // Every Text has its row, in enum order, and no language is left empty.

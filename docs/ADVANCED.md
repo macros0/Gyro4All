@@ -91,7 +91,7 @@ Per view, under the panel's **Smoothing** expander (shown with Smoothing Off too
   it folds, so only one of them follows the controller.
   - It edits live: the XInput emulation mode, native flick stick, stick camera and the zoom-compensation FOV. They are
     saved to `Gyro4All.ini`; a setting that needs a restart or a save says so.
-  - It follows the language picked in GyroLib's panel (English, French, German, Spanish, Italian or Portuguese).
+  - It follows the language picked in GyroLib's panel (English, French, German, Spanish, Italian, Portuguese or Russian).
   - The same window appears in the panel of non-DX12 games.
 
 **What Gyro4All adds to GyroLib's features.** Some GyroLib features need the mod to hook the game in a specific way.
@@ -1491,11 +1491,10 @@ closed. Benchmarks in Returnal showed no measurable FPS or frametime change. See
 Requirements:
 
 - Visual Studio 2022 or newer with the C++ desktop workload (MSVC, CMake 3.24+). C++20.
-- Git Bash (for the helper scripts).
-- The dependencies in `third_party/` (not in the repository): `bash tools/fetch-deps.sh` downloads them. It fetches the
-  pinned GyroLib Windows x64 SDK from the [GyroLib releases](https://github.com/lud-berthe/GyroLib/releases), checked
-  against its SHA256 (the pinned version is in `tools/gyrolib-sdk.sh`), plus MinHook, ImGui and Vulkan-Headers, and
-  builds the x86 GyroLib SDK from GyroLib's source (GyroLib publishes none). What is already there is kept.
+- Git Bash (for the helper scripts) and PowerShell 7 (for the GyroLib localization generator).
+- `bash tools/fetch-deps.sh` prepares the dependencies in the git-ignored `third_party/` directory. It fetches
+  MinHook, ImGui and Vulkan-Headers and builds both Windows SDKs from the GyroLib version and commit in
+  `tools/gyrolib-sdk.sh`, applying the Russian localization from `tools/gyrolib-ru/`.
 
 ```bash
 bash tools/fetch-deps.sh          # third_party/ (once)
